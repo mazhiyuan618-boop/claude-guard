@@ -25,8 +25,9 @@ cp "$ROOT/Resources/ip_check.py" "$RES/ip_check.py"
 cp "$ROOT/Resources/cg_config.py" "$RES/cg_config.py"
 cp "$ROOT/Resources/toolbox.py" "$RES/toolbox.py"
 cp "$ROOT/Resources/env_audit.py" "$RES/env_audit.py"
+cp "$ROOT/Resources/agent_bootstrap.py" "$RES/agent_bootstrap.py"
 cp "$ROOT/templates/clash-verge-script.js" "$RES/clash-verge-script.js"
-chmod +x "$RES/probe.py" "$RES/ip_check.py" "$RES/toolbox.py" "$RES/env_audit.py"
+chmod +x "$RES/probe.py" "$RES/ip_check.py" "$RES/toolbox.py" "$RES/env_audit.py" "$RES/agent_bootstrap.py"
 
 # Generate sleek sci-fi shield icon via Swift CoreGraphics + iconutil
 ICONSET="$ROOT/AppIcon.iconset"

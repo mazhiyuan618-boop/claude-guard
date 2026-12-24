@@ -8,6 +8,22 @@
 
 ---
 
+## 🤖 一键丢给 AI 智能体自动安装 + 全量体检（最省事）
+
+直接复制下面这段话丢给你的 AI 智能体（**Claude Code / Codex / Cursor / Cindy / Antigravity** 等），它会按 [`AGENT-INSTALL.md`](AGENT-INSTALL.md) 自动帮你装好 App、验货当前 IP 质量、只读排查本机还有什么残留没清理干净，并列出接下来按优先级要做的事（**动手改配置或清理前必须先征求你确认**）：
+
+```text
+请帮我安装并运行 https://github.com/mazhiyuan618-boop/claude-guard（严格按仓库里的 AGENT-INSTALL.md 执行）：
+1. 克隆到本地，编译安装并启动 /Applications/ClaudeGuard.app；
+2. 运行只读全量体检脚本 `python3 Resources/agent_bootstrap.py --markdown`，深度分析我当前 Claude 出口与日常出口的 IP 质量（真伪家宽、GreyNoise/OpenResProxy、DNS/WebRTC 是否泄漏）；
+3. 告诉我本机还有哪些 Claude 旧环境残留没清理干净（100% 只读，未经我确认严禁删除任何文件或钥匙串，且必须保护 Skills/Plugins/Memory/MCP）；
+4. 结合 10 项系统防漏结果，按优先级给我一份「还需要做什么」的清晰行动清单，问清楚我的意见后再协助执行。
+```
+
+> 也提供开箱即用的 Agent Skill：[`skills/claude-guard-setup/SKILL.md`](skills/claude-guard-setup/SKILL.md)。
+
+---
+
 ## 核心特性
 
 ### 1. 菜单栏实时哨兵与防误报机制
