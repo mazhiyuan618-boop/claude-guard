@@ -1,0 +1,12 @@
+.DS_Store
+backups/
+.score-stage/
+.resize-stage/
+AppIcon.iconset/
+*.bak*
+*.log
+__pycache__/
+*.pyc
+build/
+dist/
+.build/
