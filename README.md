@@ -2,10 +2,18 @@
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![DeClaude](https://img.shields.io/badge/%23DeClaude-No%20Claude%20%2F%20Anthropic-red.svg)](LICENSE)
+[![macOS 13+](https://img.shields.io/badge/macOS-13%2B%20Universal-1F1D1A.svg)](https://github.com/mazhiyuan618-boop/claude-guard/releases/latest)
+[![Release](https://img.shields.io/github/v/release/mazhiyuan618-boop/claude-guard?color=D97757)](https://github.com/mazhiyuan618-boop/claude-guard/releases/latest)
 
-** 网上大部分的教程基本都是推荐指纹浏览器，家宽，vps,过k或者免k号。各种教程鱼龙混杂，大量的小白因为这些灰产上当受骗，这里提供一个简单的IP检测，环境清理，包括目前常见方法的简单总结和部分概念的解释，同时也参考了很多GitHub上已有的优秀的开源项目。我们希望你在下单各种账号前能弄明白其中的原理。
+**简体中文** · [English](README.en.md)
 
-[新手教程](docs/USAGE.md) · [常见方法](#常见方法怎么选) · [网络排查](docs/NETWORK-GUIDE.md) · [安装](#安装) · [AI 助手安装](AGENT-INSTALL.md) · [开发与打包](docs/DEVELOPMENT.md)
+网上大部分的教程基本都是推荐指纹浏览器、家宽、VPS、过 K 或者免 K 号。各种教程鱼龙混杂，大量的小白因为这些灰产上当受骗。这里提供一个简单的 IP 检测、只读环境排查，包括目前常见方法的简单总结和部分概念的解释，同时也参考了很多 GitHub 上已有的优秀开源项目。**我们希望你在下单各种账号前，能先弄明白其中的原理。**
+
+[下载安装包](https://github.com/mazhiyuan618-boop/claude-guard/releases/latest) · [新手教程](docs/USAGE.md) · [常见方法](#常见方法怎么选) · [网络排查](docs/NETWORK-GUIDE.md) · [安装](#安装) · [AI 助手安装](AGENT-INSTALL.md) · [开发与打包](docs/DEVELOPMENT.md)
+
+<p align="center">
+  <img src="docs/assets/preview-ui.png" alt="ClaudeGuard 界面预览：总览状态、IP 深度体检与 24 小时历史趋势" width="100%">
+</p>
 
 ## 给第一次使用 Claude 的你
 
@@ -43,16 +51,21 @@
 | 哪个设置值得检查 | 系统检查 | [先看异常项](docs/NETWORK-GUIDE.md#网络和系统为什么分开显示)。8 项常规检查参与计分，另有 2 项建议 |
 | IP 报告依据是什么 | IP 体检 → 检测来源 | 查看采样时间、有效来源和失败原因，留意[常见误读](docs/NETWORK-GUIDE.md#常见误读) |
 | 刚才有没有断线 | 历史趋势 | 选线路，再看最近 1 小时或 24 小时的[失败采样与中断次数](docs/USAGE.md#判断是否经常断线) |
+| 搞不清代理/TUN/术语 | Claude 使用手册 | 应用内置 6 种常见连接方式对照与 20 条网络术语速查 |
 
 **看到本机记录，不必马上清理。** 正常使用中的会话和配置也可能在内。「准备清理」只改变生成的提示词，复制不会执行清理。先看[哪些记录应该保留](docs/USAGE.md#本机记录需要清理吗)，需要别人协助时再[准备脱敏报告](docs/USAGE.md#share)。
 
 ## 安装
 
-需要 macOS 13 或更高版本。界面使用 Swift 和 WKWebView，检测脚本使用 Python 3 标准库。应用调用 `/usr/bin/python3`，源码构建还需要 Git 和 Swift 编译器。
+需要 macOS 13 或更高版本（同时支持 Apple Silicon 与 Intel）。界面使用 Swift 和 WKWebView，检测脚本使用 Python 3 标准库。
 
-### 首次从源码安装
+### 方式一：直接下载安装包（推荐）
 
-先检查工具是否可用。若缺少命令行工具，运行 `xcode-select --install`，安装完成后再继续。
+前往 [GitHub Releases](https://github.com/mazhiyuan618-boop/claude-guard/releases/latest) 下载最新的通用 `.dmg` 或 `.zip` 安装包，拖入「应用程序」后打开。首次打开的签名提示处理见[安装包与首次打开](docs/USAGE.md#install)。
+
+### 方式二：从源码编译安装
+
+应用调用 `/usr/bin/python3`，源码构建还需要 Git 和 Swift 编译器。先检查工具是否可用，若缺少命令行工具请先运行 `xcode-select --install`。
 
 ```bash
 /usr/bin/python3 --version
@@ -60,7 +73,7 @@ swiftc --version
 git --version
 ```
 
-使用有仓库访问权限的 GitHub 账号克隆。已有源码时直接进入仓库目录。
+克隆仓库并编译安装（已有源码时直接进入仓库目录）：
 
 ```bash
 git clone https://github.com/mazhiyuan618-boop/claude-guard.git

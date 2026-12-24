@@ -324,7 +324,28 @@
         font-variant-numeric: tabular-nums;
       }
       .address b { margin: 4px 0; }
-      .homeLinks .action { min-height: 61px; }
+      .homeLinks .action { min-height: 54px; }
+      #btnGuide svg:last-child { margin-left: auto; }
+      #paneGuide .fold + .fold { border-top: 1px solid var(--rule); }
+      #paneGuide summary { padding: 10px 0; }
+      #paneGuide p { font-size: 12px; line-height: 1.65; }
+      .guideLink { color: var(--accent); font-size: 12px; padding: 7px 0; }
+      #paneGuide { scroll-padding-top: 46px; }
+      #guideNav {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin: 0 0 10px;
+        box-shadow: 0 0 0 5px var(--paper), inset 0 0 0 1px var(--rule);
+      }
+      #guideNav button { min-height: 30px; }
+      #guideRoutes .fold p { padding-bottom: 10px; }
+      #guideRoutes .guidePath { color: var(--accent); font-weight: 500; padding-bottom: 5px; }
+      #guideTerms dl { margin: 0; padding-bottom: 10px; font-size: 12px; line-height: 1.65; }
+      #guideTerms dt { color: var(--accent); font-weight: 500; }
+      #guideTerms dd { margin: 2px 0 0; }
+      #guideTerms dd + dt { margin-top: 8px; }
+      #paneGuide h3 { margin-top: 6px; }
       .homeLinks .action + .action { border-top: 1px solid var(--rule); border-radius: 0; }
       .homeLinks .action span { display: grid; min-width: 0; gap: 2px; }
       .homeLinks .action small { margin: 0; max-width: none; font-weight: 400; }
@@ -1409,8 +1430,138 @@
             <path d="M9 5l7 7-7 7" />
           </svg>
         </button>
+        <button class="action" id="btnGuide" onclick="switchView('guide')">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+          </svg>
+          <span>Claude 使用手册<small>连接方式与常见术语</small></span>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
       </div>
     </main>
+    <section class="scroll" id="paneGuide" data-pane="guide" hidden>
+      <div class="query" id="guideNav" role="group" aria-label="手册章节">
+        <button id="btnGuideRoutes" aria-controls="guideRoutes" aria-pressed="true" onclick="chooseGuide(this)">连接方式</button>
+        <button aria-controls="guideTerms" aria-pressed="false" onclick="chooseGuide(this)">常见术语</button>
+      </div>
+      <div id="guideRoutes">
+        <p>先看浏览器或命令在哪台电脑上运行，再看请求经过哪些节点。点开与你情况最接近的一项。</p>
+        <h3>程序在这台 Mac 上运行</h3>
+        <div class="sheet">
+          <details class="fold">
+            <summary>本机直连<small>浏览器或终端</small></summary>
+            <p class="guidePath">本机 → 目标服务</p>
+            <p>应用通过当前网络直接访问服务。先看「网络详情」的当前出口。如果终端和浏览器结果不同，分别核对它们的代理设置。</p>
+          </details>
+          <details class="fold">
+            <summary>单节点代理<small>普通代理、机场</small></summary>
+            <p class="guidePath">本机 → 代理节点 → 目标服务</p>
+            <p>“机场”是提供代理节点订阅的服务商俗称。节点订阅和 Claude 会员分开计费。先对比「当前出口」与「本机代理」，只有后者失败时，检查代理程序和端口。</p>
+          </details>
+          <details class="fold">
+            <summary>链式代理<small>前置 + 落地</small></summary>
+            <p class="guidePath">本机 → 前置节点 → 落地节点 → 目标服务</p>
+            <p>前置负责中转，落地负责向目标发出请求。目标通常看到落地一侧的公网 IP。链路越长，可能出问题的环节越多。</p>
+            <p>在「网络详情」对照连接路径与实测出口。节点名反映配置，单凭出口 IP 无法还原中间每一跳。</p>
+          </details>
+        </div>
+        <h3>涉及另一台电脑或服务</h3>
+        <div class="sheet">
+          <details class="fold">
+            <summary>VPS 云服务器<small>远程运行或中转</small></summary>
+            <p>VPS 是租用的虚拟服务器。判断检查位置，关键看程序在哪里运行。</p>
+            <p><b>远程运行：</b>用 SSH 登录 VPS 后，在那里运行命令，就在 VPS 上查网络。本机手动查 VPS 的 IP 只能看到地址资料。</p>
+            <p><b>只做中转：</b>浏览器仍在 Mac 上，VPS 只转发流量。先查本机的连接路径，再核对转发后的出口。</p>
+          </details>
+          <details class="fold">
+            <summary>远程桌面<small>云电脑、实体机</small></summary>
+            <p class="guidePath">本机控制远端桌面，远端浏览器访问网站</p>
+            <p>画面在眼前，浏览器却运行在另一台电脑上。画面卡顿先查远程连接，只有网页打不开时先查远端网络。</p>
+          </details>
+          <details class="fold">
+            <summary>API 调用<small>直接调用或经网关</small></summary>
+            <p>API 是程序调用服务的接口。直接调用时，先看运行程序的设备能否连上接口，再看错误提示和接口账单。</p>
+            <p>网关代为转发请求。本机连通网关，只能说明第一段可达。使用第三方网关前，先确认谁能接触请求内容和密钥。</p>
+          </details>
+        </div>
+        <button class="guideLink" onclick="switchView('network')">查看本机网络详情 →</button>
+      </div>
+      <div id="guideTerms" hidden>
+        <h3>网络详情</h3>
+        <div class="sheet">
+          <details class="fold">
+            <summary>出口 IP 与分流<small>为什么地址不同</small></summary>
+            <dl>
+              <dt>出口 IP</dt><dd>目标服务看到的公网地址。首页显示一次采样的结果，其他应用可能走不同线路。</dd>
+              <dt>当前出口 / 本机代理</dt><dd>前者按系统路由发送请求，仍可能经过 TUN。后者明确指定本机代理端口，请求同一目标。</dd>
+              <dt>日常分流</dt><dd>请求另一个公网地址查询服务。分流规则可以让不同目标走不同线路，所以两次显示的 IP 可能不同。</dd>
+            </dl>
+          </details>
+          <details class="fold">
+            <summary>节点与协议<small>前置、落地、SOCKS5</small></summary>
+            <dl>
+              <dt>节点 / 前置 / 落地</dt><dd>节点是转发请求的服务器。多跳连接中，前置把请求交给后续节点，落地是链路的最后一个代理节点。</dd>
+              <dt>HTTP 代理 / SOCKS5</dt><dd>应用与代理通信的两种方式。端口是连接入口的编号，应用设置的协议和端口都要与代理提供的入口匹配。</dd>
+              <dt>SSH / 隧道</dt><dd>SSH 常用于加密登录远程主机。隧道把指定流量送到另一端，连接隧道后仍要看哪些请求走了它。</dd>
+            </dl>
+          </details>
+        </div>
+        <h3>IP 体检</h3>
+        <div class="sheet">
+          <details class="fold">
+            <summary>地址归属<small>ISP、ASN、家宽、机房</small></summary>
+            <dl>
+              <dt>ISP / ASN</dt><dd>ISP 是网络服务提供商。ASN 是自治系统编号，用来标识参与互联网路由的网络，不能精确定位某户人家。</dd>
+              <dt>家宽 / 商宽 / 机房</dt><dd>分别指家庭宽带、商业宽带和数据中心网络。体检根据多方资料推测，无法证明实际安装地点。</dd>
+              <dt>ISP 壳托管型</dt><dd>地址登记信息像运营商宽带，路由信息却指向托管网络。两类线索有差异，实际用途仍需核实。</dd>
+            </dl>
+          </details>
+          <details class="fold">
+            <summary>静态与独享<small>地址会变吗、谁在用</small></summary>
+            <dl>
+              <dt>静态 / 动态</dt><dd>静态地址通常保持固定，动态地址可能重新分配。短时间没变化无法证明地址是静态的。</dd>
+              <dt>独享 / 共享</dt><dd>说的是有多少人共用同一个出口。例如办公室可以有固定 IP，同时供多人使用。</dd>
+              <dt>同网段 / IPv4 的 /24</dt><dd>一个 /24 覆盖 256 个 IPv4 地址。同段设备记录可能来自邻近地址，不能当作当前 IP 的共用人数。</dd>
+            </dl>
+          </details>
+          <details class="fold">
+            <summary>来源可信度<small>有效数、缓存、风险分</small></summary>
+            <dl>
+              <dt>有效来源 / 缓存</dt><dd>例如 4/5 有效，表示五个来源中四个有可用结果。缓存可能来自上一次查询，先核对采样时间。</dd>
+              <dt>风险分 / 体检分</dt><dd>风险分越高，来源标记的风险越大。体检分越高，本工具综合评价越好。两种分数都不能保证服务可用。</dd>
+            </dl>
+          </details>
+        </div>
+        <h3>系统检查与历史趋势</h3>
+        <div class="sheet">
+          <details class="fold">
+            <summary>流量走向<small>系统代理、TUN、IPv6</small></summary>
+            <dl>
+              <dt>系统代理 / TUN</dt><dd>应用可以选择是否遵循系统代理。TUN 是虚拟网卡，按路由规则接收流量，实际范围取决于配置。</dd>
+              <dt>IPv4 / IPv6</dt><dd>两种网络地址格式，可能走不同路径。只查到 IPv4 的出口时，还不能确定 IPv6 走哪条路。</dd>
+            </dl>
+          </details>
+          <details class="fold">
+            <summary>域名与实时通信<small>DNS、WebRTC</small></summary>
+            <dl>
+              <dt>DNS / DoH / Fake-IP</dt><dd>DNS 把域名解析到地址。DoH 用 HTTPS 传输查询。Fake-IP 用本地映射地址代替真实地址，映射地址不能当作公网出口。</dd>
+              <dt>WebRTC / STUN</dt><dd>WebRTC 用于浏览器实时音视频等通信。STUN 可帮助发现对外地址。本机探测超时时，浏览器内的真实情况仍需单独确认。</dd>
+            </dl>
+          </details>
+          <details class="fold">
+            <summary>连接异常<small>耗时、连通率、TLS</small></summary>
+            <dl>
+              <dt>毫秒（ms）/ 连通率</dt><dd>毫秒表示一次请求的耗时，1000 毫秒等于 1 秒。连通率是选定时间内成功采样所占的比例，无法覆盖两次采样之间的每一刻。</dd>
+              <dt>TLS 握手失败 / 超时</dt><dd>前者表示加密连接未能建立，后者表示在规定时间内没收到结果。单个来源查询失败时，先看其他来源，再稍后重试。</dd>
+            </dl>
+          </details>
+        </div>
+      </div>
+    </section>
     <section class="scroll" data-pane="network" hidden>
       <p class="note" id="networkIssues"></p>
       <div class="scheme-card" id="schemeCard" hidden>
@@ -2044,7 +2195,7 @@
       function updateFooter() {
         const ip = page === "ip", audit = page === "clean", home = page === "overview";
         const busy = ip ? byId("btnIpGo").disabled : fullBusy || (audit && auditBusy);
-        document.querySelector("footer").hidden = page === "settings";
+        document.querySelector("footer").hidden = page === "settings" || page === "guide";
         byId("btnStart").hidden = !home;
         byId("preferences").hidden = !["overview", "network", "system"].includes(page);
         byId("btnProxy").hidden = page !== "network" || latestStatus?.scheme?.quick_action?.id === "openClash";
@@ -2125,6 +2276,7 @@
         network: "网络详情",
         system: "系统检查",
         history: "历史趋势",
+        guide: "Claude 使用手册",
         ip: "IP 体检",
         settings: "设置",
         clean: "环境检测",
@@ -2144,6 +2296,14 @@
         put("geo", label);
         byId("geo").title = label;
       }
+      function chooseGuide(selected) {
+        for (const button of byId("guideNav").querySelectorAll("button")) {
+          const active = button === selected;
+          button.setAttribute("aria-pressed", String(active));
+          byId(button.getAttribute("aria-controls")).hidden = !active;
+        }
+        byId("paneGuide").scrollTop = 0;
+      }
       function openTunTrend() {
         historyRoute = "tun";
         historyHours = 24;
@@ -2159,6 +2319,7 @@
         else if (!returning) backStack.push(page);
         const home = view === "overview", ip = view === "ip";
         page = view;
+        if (view === "guide" && !returning) chooseGuide(byId("btnGuideRoutes"));
         for (const pane of document.querySelectorAll("[data-pane]")) {
           pane.hidden = pane.dataset.pane !== view;
           if (!pane.hidden && !returning) pane.scrollTop = 0;
@@ -2169,7 +2330,7 @@
         byId("back").title = backTitle;
         byId("back").setAttribute("aria-label", backTitle);
         put("pageTitle", pageNames[view] || "");
-        byId("lastUpdate").hidden = view === "settings";
+        byId("lastUpdate").hidden = view === "settings" || view === "guide";
         put("lastUpdate", ip ? ipStamp : localStamp);
         updateFooter();
         if (view === "clean") renderReview();
