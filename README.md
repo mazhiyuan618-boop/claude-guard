@@ -1,4 +1,4 @@
-# ClaudeGuard
+# <img src="docs/assets/claudeguard.png" width="48" height="48" align="center" alt=""> ClaudeGuard
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![DeClaude](https://img.shields.io/badge/%23DeClaude-No%20Claude%20%2F%20Anthropic-red.svg)](LICENSE)
