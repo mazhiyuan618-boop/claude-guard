@@ -12,6 +12,7 @@ Strictly READ-ONLY:
 import glob
 import json
 import os
+import platform
 import re
 import subprocess
 import sys
@@ -179,7 +180,7 @@ def scan_keychain_macos():
             timeout=4,
         )
         if res.returncode != 0:
-            return []
+            return None
         for blk in res.stdout.split("keychain: ")[1:]:
             if '"genp"' not in blk and 'class: "genp"' not in blk:
                 continue
@@ -204,7 +205,7 @@ def scan_keychain_macos():
                 "critical": critical,
             })
     except Exception:
-        pass
+        return None
     entries.sort(key=lambda x: (not x["critical"], x["service"], x["account"]))
     return entries
 
@@ -338,6 +339,43 @@ def _collect_extra_dirs(home):
     return targets
 
 
+def configuration_summary(home):
+    """Only fixed labels and validated numeric values may leave this machine."""
+    version = platform.mac_ver()[0]
+    arch = {"arm64": "Apple Silicon", "x86_64": "Intel"}.get(platform.machine())
+    parts = ["macOS " + version if re.fullmatch(r"[0-9.]+", version) else "macOS"]
+    if arch:
+        parts.append(arch)
+    for app in ("Clash Verge", "Brave Browser"):
+        if any(os.path.isdir(os.path.join(root, app + ".app"))
+               for root in ("/Applications", os.path.join(home, "Applications"))):
+            parts.append(app + " 已安装")
+
+    path = os.path.join(home, "Library", "Application Support", "ClaudeGuard", "config.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+        if not isinstance(cfg, dict):
+            raise ValueError
+    except (OSError, ValueError):
+        return parts + ["ClaudeGuard 配置缺失或不可读，请人工核对，勿重置"]
+
+    for key, label in (("expected_ip", "预期出口"), ("expected_timezone", "目标时区"),
+                       ("claude_group", "应用分组"), ("front_group", "前置分组"),
+                       ("landing_keyword", "落地关键词")):
+        value = cfg.get(key)
+        if isinstance(value, str) and value.strip():
+            parts.append(label + "已配置")
+    port = cfg.get("proxy_port", 0)
+    if type(port) is int and 0 <= port <= 65535:
+        parts.append(f"代理端口 {port}" if port else "代理端口自动识别")
+    else:
+        parts.append("代理端口待核对")
+    if type(cfg.get("notifications_enabled")) is bool:
+        parts.append("异常通知已开启" if cfg["notifications_enabled"] else "异常通知已关闭")
+    return parts
+
+
 def scan_environment(home_dir=None, keychain_scanner=None, process_detector=None):
     home = os.path.expanduser(home_dir or "~")
     kc_fn = keychain_scanner if keychain_scanner is not None else scan_keychain_macos
@@ -345,6 +383,9 @@ def scan_environment(home_dir=None, keychain_scanner=None, process_detector=None
 
     running = proc_fn()
     kc_entries = kc_fn()
+    kc_unavailable = kc_entries is None
+    if kc_unavailable:
+        kc_entries = []
 
     mem_dirs = glob.glob(os.path.join(home, ".claude", "projects", "*", "memory"))
     mem_size = sum(path_size(d) for d in mem_dirs)
@@ -464,11 +505,12 @@ def scan_environment(home_dir=None, keychain_scanner=None, process_detector=None
             "risk_label": "高风险",
             "default_checked": False,
             "title": "macOS 钥匙串凭据与设备密钥",
-            "desc": "删 Claude 凭据与设备密钥（清后需重登，不可文件还原；默认不勾选）。",
+            "desc": "移除凭据后可能需要重新登录，无法从普通文件备份恢复。",
+            "unavailable": kc_unavailable,
             "exists": len(kc_entries) > 0,
             "count": len(kc_entries),
             "size_bytes": 0,
-            "size_text": f"{len(kc_entries)} 项" if kc_entries else "干净",
+            "size_text": "待核实" if kc_unavailable else (f"{len(kc_entries)} 项" if kc_entries else "未发现"),
             "has_device_keys": any(e["critical"] for e in kc_entries),
             "keychain_entries": kc_entries,
             "targets": [e["label"] for e in kc_entries],
@@ -507,7 +549,7 @@ def scan_environment(home_dir=None, keychain_scanner=None, process_detector=None
             "risk_level": "medium",
             "risk_label": "中风险",
             "default_checked": False,
-            "title": "剥离第三方中转变量",
+            "title": "第三方中转变量",
             "desc": "仅移除 settings.json 的 ANTHROPIC_BASE_URL/TOKEN，保留其余设置。",
             "exists": relay_info is not None,
             "count": len(relay_info["keys"]) if relay_info else 0,
@@ -537,37 +579,83 @@ def scan_environment(home_dir=None, keychain_scanner=None, process_detector=None
         "scanned_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "running_processes": running,
         "protected": protected,
+        "configuration": configuration_summary(home),
         "items": items,
         "summary": {
             "recommended_hits": sum(1 for it in items if it["tier"] == "recommended" and it["exists"]),
             "optional_hits": sum(1 for it in items if it["tier"] == "optional" and it["exists"]),
             "keychain_count": len(kc_entries),
+            "keychain_unavailable": kc_unavailable,
             "has_device_keys": any(e["critical"] for e in kc_entries),
         },
     }
 
 
-def build_agent_prompt(selected_ids=None, generic=False, home_dir=None, keychain_scanner=None, process_detector=None):
+def build_agent_prompt(selected_ids=None, generic=False, home_dir=None, keychain_scanner=None,
+                       process_detector=None, review=None, counts=None):
     """Generate a safe, structured Chinese prompt for the user's own AI Agent."""
-    scan = scan_environment(
-        home_dir=home_dir,
-        keychain_scanner=keychain_scanner,
-        process_detector=process_detector,
-    )
-    items_by_id = {it["id"]: it for it in scan["items"]}
-
-    if generic or not selected_ids:
-        chosen_ids = ["cache_telemetry", "device_records", "account_fields", "keychain_items"]
-    else:
-        chosen_ids = [sid for sid in selected_ids if sid in items_by_id]
-        if not chosen_ids:
-            chosen_ids = ["cache_telemetry", "account_fields"]
-
+    # Never infer cleanup consent from an empty selection or an invalid payload.
+    selected = selected_ids if isinstance(selected_ids, list) else []
+    scan = None
+    if review is None and not generic and selected:
+        scan = scan_environment(
+            home_dir=home_dir,
+            keychain_scanner=keychain_scanner,
+            process_detector=process_detector,
+        )
+    items_by_id = {it["id"]: it for it in scan["items"]} if scan else {}
     lines = [
-        "请帮我安全清理这台 macOS 上已停用/封禁的 Claude 旧账号本地环境残留，准备切换新环境。",
+        "请检查这台 Mac 的 ClaudeGuard 环境，保留我的现有设置。先给我一份简短的检查结果，等我确认后再改动。",
         "",
-        "## 一、必须严格遵守的安全红线（切勿违反）",
-        "1. **先只读审计、再逐项确认**：先扫描并列出你打算修改/移除的完整路径、体积和 Keychain 服务名，**等我逐项确认后再执行**，未经明确同意禁止做任何写盘或删除操作。",
+        "## 一键环境检查与配置保护",
+        "- 优先使用已安装的 ClaudeGuard。若缺少应用或脚本，先说明原因并给出安装方案，经我同意后再按 https://github.com/mazhiyuan618-boop/claude-guard 的 AGENT-INSTALL.md 安装，勿覆盖本地改动。",
+        "- 必须保留 `~/Library/Application Support/ClaudeGuard/config.json`、历史记录、界面偏好和自启设置。保留现有网络配置、浏览器资料和扩展，不要重置或复制密钥。",
+    ]
+    if not generic:
+        config = scan["configuration"] if scan else configuration_summary(os.path.expanduser(home_dir or "~"))
+        lines.append("- 本机配置摘要（仅供核对，以实时状态为准）：" + "，".join(config) + "。")
+    lines.extend([
+        "- 先核对本机设置。完整体检会访问第三方 IP 检测服务并可能更新本地缓存，征得同意后再运行：",
+        '  `python3 -B "/Applications/ClaudeGuard.app/Contents/Resources/agent_bootstrap.py" --markdown`',
+        "- 核对系统检查、网络连通性、出口是否符合已有配置和数据源失败原因。失败或未测标为待核实。只反馈脱敏结论，不粘贴原始报告。",
+        "- 修改固定出口、IPv6、系统时区和代理配置都是可选操作。先说明影响与还原办法，再逐项询问，不要自动执行。体检建议不能作为清理授权。",
+        "",
+    ])
+    # The app passes counts from its completed scan, never a list of authorized deletions.
+    # Legacy CLI callers with explicit selected_ids still use the scoped prompt below.
+    if review is not None:
+        labels = {
+            "cache_telemetry": "缓存与日志", "device_records": "本地设备记录",
+            "account_fields": "账号字段", "keychain_items": "钥匙串元数据",
+            "chat_history": "对话记录", "desktop_session": "桌面端会话",
+            "relay_env": "中转变量", "extra_dirs": "历史目录与备份",
+        }
+        lines.extend([
+            "## 本机只读检查",
+            "先完整检查以下类别，不要让我预选：" + "、".join(labels.values()) + "。",
+            "按类别说明发现的记录、清理影响和未能检查的原因。正常使用中的数据不算垃圾。不要输出凭据、账号或完整路径。",
+            "永久保护区包括 Skills、Plugins、Memory、MCP、定时任务、个人设置和在用项目。",
+        ])
+        if not generic and isinstance(counts, dict):
+            summary = []
+            for key, label in labels.items():
+                n = counts.get(key)
+                if type(n) is int and n >= -1:
+                    summary.append(label + ("待核实" if n == -1 else f" {n} 项"))
+            if summary:
+                lines.append("本机预扫参考（仅供复核）：" + "，".join(summary) + "。")
+        if review == "ask":
+            lines.append("先给我检查结果。有可清理内容时问我「是否清理？」并停下来等我回答。没有需要处理的内容就结束。")
+        elif review == "plan":
+            lines.append("我想了解清理方案。先列出拟处理项、风险和恢复方式，再问我是否确认清理，停下来等我回答。")
+        else:
+            lines.append("本次仅检查，暂不清理。报告结果后结束，不执行清理或修改。")
+        lines.append("检查、复制提示词或请求方案均不代表授权。未获明确同意不得修改或删除。若我同意，仍须逐项确认范围，先备份并校验，可恢复的文件移至废纸篓。钥匙串等不可恢复操作必须单独再次确认。")
+        return {"ok": True, "generic": bool(generic), "review": review, "prompt": "\n".join(lines)}
+
+    cleanup_rules = [
+        "## 一、清理安全红线",
+        "1. **先只读审计、再逐项确认**：仅核对我勾选的范围，列出预计变更、体积和必要的脱敏路径，**等我逐项确认后再执行**，未经明确同意禁止做任何写盘或删除操作。",
         "2. **检查运行中进程**：执行前先检查 `Claude`（Desktop）、`claude`（CLI）是否仍在运行；如在运行，请先提醒我 `⌘Q` 彻底退出，防止一边清一边被写回。",
         "3. **永久保护区（绝对禁止删除或整目录覆盖）**：",
         "   - `~/.claude/skills/`（自定义技能）",
@@ -583,7 +671,7 @@ def build_agent_prompt(selected_ids=None, generic=False, home_dir=None, keychain
         "   - 被移除的文件/目录请移至 `~/.Trash/` 方便随时还原，不要直接物理删除。",
         "5. **禁止泄露凭据**：严禁读取、打印或记录任何 OAuth Token、API Key、Cookie 或钥匙串密码明文。",
         "",
-        "## 二、本次计划处理的范围（按风险分级）",
+        "## 二、仅核对以下勾选项",
     ]
 
     scope_guides = {
@@ -621,24 +709,26 @@ def build_agent_prompt(selected_ids=None, generic=False, home_dir=None, keychain
         ),
     }
 
+    chosen_ids = [sid for sid in scope_guides if sid in selected and (generic or sid in items_by_id)]
+    if chosen_ids:
+        lines.extend(cleanup_rules)
+    else:
+        lines.extend([
+            "## 安全红线",
+            "未选择清理项。仅检查环境，不清理任何文件、账号数据或钥匙串。保护 Skills、Plugins、Memory、MCP 和个人偏好，不读取或输出凭据。",
+        ])
     for idx, sid in enumerate(chosen_ids, 1):
         title, instruction = scope_guides[sid]
         lines.append(f"{idx}. **{title}**")
         lines.append(f"   - 操作要求：{instruction}")
         if not generic:
             it = items_by_id.get(sid) or {}
-            targets = it.get("targets") or []
-            if targets:
-                preview = "、".join(f"`{t}`" for t in targets[:6])
-                if len(targets) > 6:
-                    preview += f" 等共 {len(targets)} 项"
-                lines.append(f"   - 本机预扫参考（{it.get('size_text', '')}）：{preview}")
+            lines.append(f"   - 本机预扫参考：{it['count']} 项。操作前重新核对实际路径，不按通配符批量处理。")
 
     lines.extend([
         "",
-        "## 三、清理后收尾提醒",
-        "- **浏览器端**：不要暴力删整个浏览器数据库；请引导我在 Chrome 站点设置里手动清除 `claude.ai` / `anthropic.com` 数据，或使用全新的独立 Brave Profile 登录。",
-        "- **执行完毕后**：请输出一份简明回执（包含备份目录路径、实际处理的项目列表、确认未触碰的保护区清单，以及如需回滚的恢复命令）。",
+        "## 复核结果",
+        "- 按「必须处理、可选、已正常、待核实」给出简短清单。若有获批变更，复核配置、网络和受保护内容，列出实际改动、备份位置和恢复方法。"
     ])
 
     prompt = "\n".join(lines)
@@ -661,10 +751,14 @@ def main():
     elif cmd == "build-prompt":
         try:
             payload = json.loads(arg)
-        except Exception:
+        except (TypeError, ValueError):
+            payload = {}
+        if not isinstance(payload, dict):
             payload = {}
         res = build_agent_prompt(
             selected_ids=payload.get("selected"),
+            review=payload.get("review"),
+            counts=payload.get("counts"),
             generic=bool(payload.get("generic")),
         )
         print(json.dumps(res, ensure_ascii=False))

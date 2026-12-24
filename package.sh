@@ -233,17 +233,16 @@ mkdir -p "$STAGE"
 cp -R "$APP_DIR" "$STAGE/ClaudeGuard.app"
 ln -s /Applications "$STAGE/Applications"
 cat > "$STAGE/首次打开说明.txt" <<'TXT'
-ClaudeGuard 安装与首次打开说明
-==============================
+ClaudeGuard 初次使用
 
-1. 将 ClaudeGuard.app 拖入右侧 Applications（应用程序）文件夹。
-2. 由于本开源项目采用本地自签名（未购买 Apple 付费公证证书），
-   从网络下载后首次双击若提示「无法验证开发者」或「已损坏」，
-   打开「终端」执行下面一行命令解除系统下载隔离标记即可正常启动：
+1. 确认安装包来源，使用 macOS 13 或更高版本。检测脚本需要 /usr/bin/python3。
+2. 如已安装旧版，请先退出并保留备份。将 ClaudeGuard.app 拖到右侧「应用程序」。
+3. 打开应用，从屏幕右上角菜单栏进入，点「一键环境检测」。首次使用无需预先配置。
+4. 先看顶部结论。发现本机记录时可直接保留。复制提示词不会执行清理。
 
-   xattr -cr /Applications/ClaudeGuard.app
-
-3. 随后正常双击打开 ClaudeGuard，图标会出现在屏幕右上角菜单栏。
+应用会联网采样，IP 体检会向第三方服务查询目标地址。
+若提示应用已损坏或包含恶意内容，请停止打开，重新核验文件和来源。
+有关 macOS 安全提示，请参阅 https://support.apple.com/zh-cn/102445
 TXT
 
 hdiutil create -volname "ClaudeGuard v${VERSION}" \

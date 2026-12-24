@@ -1,69 +1,79 @@
-# ClaudeGuard · AI Agent 一键安装与全面体检手册
+# 用 AI 助手安装与检查 ClaudeGuard
 
-> 本手册专为 **AI 智能体（Claude Code / Codex / Cursor / Cindy / Antigravity 等）** 设计。用户只需把本仓库链接或 README 顶部的「一键提示词」丢给 Agent，Agent 按以下 4 步即可完成**安全安装 + IP 深度验货 + 只读残留排查 + 下一步行动建议**。
+[返回首页](README.md) · [面板操作](docs/USAGE.md) · [构建与升级](docs/DEVELOPMENT.md)
 
----
+把下面的请求和本仓库交给能够访问目标 Mac 的助手。只想检查本机时，保留第一段即可。
 
-## 硬性安全纪律（Agent 必须遵守）
+```text
+请检查这台 Mac 是否具备运行 ClaudeGuard 的条件，以及是否已经安装。
+如果已安装，请复用现有版本。只读检查本机记录，给我脱敏摘要。
+不要自动修改设置或删除任何数据。
 
-1. **只读诊断优先**：未经用户明确确认，**严禁删除或修改**用户的 `~/.claude/`、`~/.claude.json`、`~/.claude/settings.json`、浏览器数据或任何 macOS Keychain 项。
-2. **保护用户有价值资产**：永远不得删除 `~/.claude/skills/`、`~/.claude/plugins/`、`~/.claude/projects/*/memory/`、`~/.claude/scheduled-tasks/`、`~/.claude.json` 中的 `mcpServers`、`~/Library/Application Support/Claude/claude_desktop_config.json`。
-3. **禁止泄露凭据**：不得读取、输出或上传任何 OAuth Token、API Key、Cookie 或钥匙串密码明文。
-4. **先诊断、再询问、后动手**：安装完 `ClaudeGuard.app` 并完成全量只读体检后，先向用户汇报清晰结论与待办清单，**征得用户逐项同意后再执行任何系统修改或环境清理**。
-
----
-
-## 执行步骤
-
-### Step 1：检查环境并一键安装启动 `ClaudeGuard.app`
-
-检查操作系统为 macOS 13+ 且已具备 `swiftc` 与 `python3`（若缺少 `swiftc`，提醒用户执行 `xcode-select --install` 或直接从 GitHub Releases 下载 Universal `.dmg`）：
-
-```bash
-# 如尚未克隆仓库（推荐目录 ~/bin/claude-guard）
-git clone https://github.com/mazhiyuan618-boop/claude-guard.git ~/bin/claude-guard
-cd ~/bin/claude-guard
-
-# 编译、自签名、安装到 /Applications/ClaudeGuard.app 并启动菜单栏图标
-./build.sh
-open -a /Applications/ClaudeGuard.app
+如果需要安装、启动应用或运行联网体检，请先说明影响并确认授权。
+检查后告诉我哪些问题需要处理、哪些可以暂时不管、哪些还没查到。
 ```
 
-> 若用户已克隆到其他目录，直接在当前仓库根目录执行 `./build.sh && open -a /Applications/ClaudeGuard.app`。
+## 1. 识别目标设备与现有安装
 
-### Step 2：一键运行全量只读诊断（IP 质量 + 防漏体检 + 残留审计）
-
-执行内置的纯只读诊断入口（不修改任何文件与钥匙串）：
+在用户指定的 Mac 上执行。若助手运行在另一台设备上，应先确认命令实际作用于目标 Mac。
 
 ```bash
-python3 Resources/agent_bootstrap.py --markdown
+sw_vers -productVersion
+uname -m
+/usr/bin/python3 --version
+if test -d /Applications/ClaudeGuard.app; then
+  codesign --verify --strict /Applications/ClaudeGuard.app
+fi
 ```
 
-（若 Agent 需要结构化字段做二次分析，可运行不带 `--markdown` 的 `python3 Resources/agent_bootstrap.py` 获取完整 JSON。）
+- 应用要求 macOS 13 或更高版本。签名验证仅检查本地包的一致性，仍需确认安装包来源。
+- 已安装时，优先使用应用内的脚本。仅做检查无需重新编译。
+- 未安装时，若仅需运行仓库脚本，可从源码目录检查，无需先写入「应用程序」。用户要求安装时再按 [README](README.md) 操作。
+- `./build.sh` 先移除现有应用再编译。旧版存在时，先说明覆盖影响并确认用户授权，按[升级流程](docs/DEVELOPMENT.md#upgrade)保留可恢复副本。
 
-该命令会自动并行完成 3 项核心诊断：
-1. **IP 深度验货（IP-Checkup 引擎）**：探测当前 Claude 出口 IP（若日常分流出口不同，也会一并测出），整合 **Layer3 Intel、RIPEstat BGP、GreyNoise、Shodan InternetDB、IPGeolocation `/24`、Scamalytics（含 OpenResProxy）、ip.net.coffee 等 11 路免 Key 情报 + 2 路 DNS 泄漏 + 3 路 WebRTC STUN 实测**，给出真家宽 / 伪家宽 / 机房判定、把握度与综合评分。
-2. **本机 10 项系统防漏检查 & 方案识别**：自动识别本地网络方案（链式静态落地 / 全局 TUN / 混合代理 / 第三方中转 / 裸连），检查 TUN `strict-route`、`ipv6: false`、Fake-IP、网卡 DNS、IPv6 锁死、冲突软件（加速器/VPN/远程工具）、活跃连接、时区与 Keychain 元数据。
-3. **只读环境残留审计**：按 **🟢 低风险 / 🟡 中风险 / 🔴 高风险** 盘点本机还有哪些 Claude 旧缓存、旧身份字段、设备标记、Keychain 项、中转变量、多号目录尚未清理，并列出已锁死保护的 Skills / Plugins / Memory / MCP。
+## 2. 按用户的目标选一种检查
 
-### Step 3：向用户输出人话体检总报告（必须回答以下 4 个问题）
+先在同一终端设置脚本目录。没有安装应用时，请在仓库根目录执行。
 
-拿到 Step 2 结果后，用清晰、简明、通俗的中文向用户汇报：
+```bash
+if test -f /Applications/ClaudeGuard.app/Contents/Resources/env_audit.py; then
+  CG_RES=/Applications/ClaudeGuard.app/Contents/Resources
+else
+  CG_RES="$PWD/Resources"
+fi
+```
 
-1. **安装状态**：确认 `/Applications/ClaudeGuard.app` 已安装并启动（提示用户查看右上角菜单栏图标）。
-2. **IP 质量结论**：
-   - 当前 Claude 出口（以及日常分流出口，如有）分别是什么类型（**真家宽 / 伪家宽 / 机房**，把握度如何）、综合评分几分；
-   - 有没有致命隐患（如 GreyNoise 扫描噪声、OpenResProxy 住宅代理命中、DNS/WebRTC 泄漏、受限地区）；
-   - 是否建议继续使用或更换。
-3. **本机还有什么没清理干净**：
-   - 明确区分**「用户当前仍有正常在用账号」**与**「旧号已封/准备换全新环境」**：
-     - 如果用户当前账号正常在用：**明确提醒不要清理当前正在使用的凭据与 Keychain**，只提示可安全清理的低风险缓存或需要隔离的第三方中转变量；
-     - 如果用户准备换新号：按低 / 中 / 高风险逐条列出尚未清理的残留项（尤其是是否残留 `Claude Code-device-keys`），强调哪些有用资产（Skills / Plugins / Memory / MCP）会永久保留。
-4. **接下来还需要做什么（按 P0 → P1 → P2 排序）**：
-   - 例如：一键锁网卡 IPv6、关闭自动时区并对齐出口地区、在 Clash 中开启 `strict-route: true` 与 `ipv6: false`、关闭冲突加速器/远程后台、在 `ClaudeGuard` 设置中锁定当前预期出口 IP、单独配置干净的 Brave 浏览器等。
-   - **结尾询问用户**：哪些项目需要你现在帮他一步步执行（系统加固 / 生成防漏脚本 / 按需备份清理残留）？
+### 仅检查本机记录
 
-### Step 4：仅在用户明确同意后执行后续动作
+```bash
+/usr/bin/python3 -B "$CG_RES/env_audit.py" scan
+```
 
-- 如用户同意做**环境清理**：先执行 `python3 Resources/env_audit.py build-prompt '{"selected":[...]}'` 获取完整防误删红线，务必做到**先 `⌘Q` 退出 Claude → `0700` 时间戳备份 + SHA-256 校验 → 外科手术保留 `mcpServers` → 移除项进 `~/.Trash/`（禁止 `rm -rf`）→ Keychain 删除前再次确认**。
-- 如用户同意做**网络加固**：可引导用户在 `ClaudeGuard`「设置」页点击「一键锁 IPv6」「一键对齐时区」「一键锁定出口 IP」「防漏脚本生成器」，或在终端征得授权后协助完成。
+这一步只读盘点本机文件、进程和钥匙串元数据，无需启动应用。JSON 可能包含路径、服务名和账号标识。只在本机处理，汇报类别、数量和未能检查的项目即可。`keychain_unavailable` 为真时，钥匙串状态待核实。
+
+### 用户同意后进行联网体检
+
+应用启动后会自动采样网络。下面的独立命令会主动访问第三方 IP、DNS 和 STUN 服务，并可能更新本机 IP 缓存。先说明这点，确认在用户授权范围内。选择面板检查或命令行体检即可，避免重复查询。
+
+```bash
+/usr/bin/python3 -B "$CG_RES/agent_bootstrap.py" --markdown
+```
+
+- 默认检查系统、本机记录和当前出口。检测到不同的日常出口时，还会查询该地址。
+- 加 `--no-daily` 仅跳过额外的日常 IP 体检，仍有联网请求。
+- 去掉 `--markdown` 可得到 JSON。两种输出都可能含完整 IP 和设备信息。不要原样上传或发到群聊。
+
+## 3. 汇报后停下来
+
+用用户能理解的语言，先说结论，再说依据。示例：
+
+> 已完成本机检查。发现对话记录和缓存，可能仍在使用，建议保留。尚未进行联网体检，所以无法判断当前出口是否稳定。
+
+报告应区分安装状态、实际测到的结果、未验证项和后续选择。不得把单次探测当成持续异常，也不得用 IP 评分保证账号可用。若使用面板，可参考[网络检测原理](docs/NETWORK-GUIDE.md)。
+
+## 4. 将检查与变更分开
+
+- 检查、预览提示词和生成方案均不授权执行清理。用户选择「暂不清理」时到此结束。
+- 仅在用户明确要求时列出变更方案。说明每项影响、恢复方法和拟处理范围，执行前逐项确认。不要批量处理通配路径。
+- 保留 Skills、Plugins、项目 Memory、定时任务、MCP 配置、个人偏好、在用会话和浏览器资料。不要展示、复制或上传凭据。
+- 涉及文件变更时先备份并校验。无法由文件备份恢复的操作，尤其钥匙串删除，必须单独明确确认。不要将调整 IPv6、时区、代理或安装脚本作为默认步骤。

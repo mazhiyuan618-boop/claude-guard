@@ -319,37 +319,41 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      .metrics {
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        align-items: center;
-        padding: 3px 0;
+      #latency {
+        flex: none;
+        font-variant-numeric: tabular-nums;
       }
-      .metrics button {
-        padding: 4px 0;
-        display: grid;
-        gap: 3px;
-        justify-items: center;
+      .address b { margin: 4px 0; }
+      .homeLinks .action { min-height: 61px; }
+      .homeLinks .action + .action { border-top: 1px solid var(--rule); border-radius: 0; }
+      .homeLinks .action span { display: grid; min-width: 0; gap: 2px; }
+      .homeLinks .action small { margin: 0; max-width: none; font-weight: 400; }
+      .homeLinks .action b {
+        margin-left: auto;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
       }
-      .metrics button + button {
-        position: relative;
-      }
-      .metrics button + button:before {
+      .fold > summary::after {
         content: "";
-        position: absolute;
-        left: 0;
-        top: 9px;
-        bottom: 9px;
-        border-left: 1px solid var(--rule);
+        width: 6px;
+        height: 6px;
+        border: solid var(--muted);
+        border-width: 1.5px 1.5px 0 0;
+        transform: rotate(45deg);
+        margin: 0 4px 0 auto;
+        flex: none;
       }
-      .metrics b {
-        font-size: 16px;
-        line-height: 21px;
-        font-weight: 550;
-      }
-      #quickIpScore:empty {
-        color: var(--accent);
-      }
+      .fold > summary > small { text-align: right; max-width: 62%; }
+      #paneIP details:not(#otherIP) > summary { font-size: 12px; }
+      #schemeNotice:not([hidden]) { display: block; margin-top: 4px; }
+      #btnCopyCheckup { flex: none; }
+      .fold > summary:has(small)::after { margin-left: 2px; }
+      .fold[open] > summary::after { transform: rotate(135deg); }
+      #otherIP summary { font-size: 12px; padding: 4px 2px 8px; color: var(--muted); }
+      #ipInfo .ip-chips { margin: 4px 0 10px; }
+      #ipLoading { padding: 24px 0; text-align: center; }
+      #networkIssues:empty, .scheme-actions:empty { display: none; }
       .homeLinks {
         border-top: 1px solid var(--rule);
       }
@@ -380,10 +384,11 @@
         flex: none;
         justify-content: space-between;
         padding: 6px 13px;
-        gap: 3px;
+        gap: 8px;
         height: 47px;
       }
       footer button {
+        flex: 1;
         padding: 7px 8px;
         display: flex;
         align-items: center;
@@ -393,10 +398,24 @@
         font-size: 12px;
         white-space: nowrap;
       }
-      footer [aria-pressed="true"] {
-        color: var(--accent);
-        background: var(--card);
-      }
+      footer #preferences { flex: none; }
+      footer .primary { font-weight: 600; }
+      #btnStart { letter-spacing: .02em; }
+      #btnStart svg { width: 16px; height: 16px; }
+      .result-lead { padding: 6px 2px 10px; }
+      .result-lead h2 { font: 600 21px/1.35 var(--serif); }
+      .result-lead p { padding: 4px 0 0; }
+      .result-links { padding: 0 8px; }
+      .result-links .action + .action { border-top: 1px solid var(--rule); border-radius: 0; }
+      .result-links .action small { max-width: 62%; }
+      .result-links .action::after { content:"›"; font-size: 18px; color:var(--muted); }
+      #cleanOverview { margin: 8px 0; }
+      #cleanOverview > summary { padding: 10px 0; }
+      #cleanOverview .note { padding: 0 0 8px; }
+      #cleanDecision h3 { display: flex; justify-content: space-between; font-weight: 500; }
+      #cleanDecision .query button { font-size: 12px; }
+      #trendAdvice { color: var(--ink); }
+      #paneSettings > .note:first-child { padding-top: 0; }
       #btnRefresh[aria-busy="true"] svg {
         animation: spin 1s linear infinite;
       }
@@ -412,6 +431,7 @@
       }
       .box,
       .sheet,
+      #ipInfo,
       #routes,
       #sourceDetails {
         background: var(--card);
@@ -758,26 +778,6 @@
       #sourceDetails summary small {
         font-size: 10.8px;
       }
-      #sourceList .check {
-        display: block;
-      }
-      #sourceList .check span {
-        max-width: none;
-      }
-      #sourceList small {
-        display: block;
-        text-align: left;
-        margin-top: 4px;
-      }
-      #sourceList time {
-        font-size: 10.5px;
-      }
-      #routes .leak-sep {
-        font-weight: 500;
-        margin-top: 8px;
-        padding: 9px 0 2px;
-        border-top: 1px solid var(--rule);
-      }
       .dimension {
         display: grid;
         grid-template-columns: 63px minmax(0, 1fr);
@@ -934,6 +934,9 @@
         color: var(--ink);
       }
       .site-badges {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        max-width: 65%;
         display: flex;
         align-items: center;
         gap: 5px;
@@ -990,193 +993,6 @@
         color: var(--clay);
         letter-spacing: 0.3px;
       }
-      /* IP Diagnosis Claude-Themed Loading Stage */
-      .ip-loading {
-        border: 1px solid color-mix(in srgb, var(--clay) 32%, var(--rule));
-        background: var(--card);
-        border-radius: 13px;
-        padding: 14px 13px 12px;
-        margin-bottom: 12px;
-        display: flex;
-        flex-direction: column;
-        gap: 11px;
-      }
-      .ip-loading[hidden] { display: none; }
-      .load-hero {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      }
-      .load-orb {
-        position: relative;
-        width: 44px;
-        height: 44px;
-        flex-shrink: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .load-orb .ring-outer {
-        position: absolute;
-        inset: 0;
-        border-radius: 50%;
-        border: 1.5px dashed color-mix(in srgb, var(--clay) 55%, transparent);
-        animation: cgSpin 6s linear infinite;
-      }
-      .load-orb .ring-inner {
-        position: absolute;
-        inset: 5px;
-        border-radius: 50%;
-        border: 2px solid transparent;
-        border-top-color: var(--clay);
-        border-right-color: color-mix(in srgb, var(--clay) 45%, transparent);
-        animation: cgSpin 1.15s cubic-bezier(0.55, 0.25, 0.45, 0.75) infinite;
-      }
-      .load-orb svg {
-        width: 16px;
-        height: 16px;
-        color: var(--clay);
-        animation: cgPulse 1.6s ease-in-out infinite;
-      }
-      .load-copy { min-width: 0; flex: 1; }
-      .load-title {
-        font-size: 13px;
-        font-weight: 700;
-        color: var(--ink);
-        line-height: 1.3;
-      }
-      .load-sub {
-        margin-top: 2px;
-        font-family: var(--mono);
-        font-size: 10.5px;
-        color: var(--muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .load-bar {
-        position: relative;
-        height: 3px;
-        border-radius: 99px;
-        background: color-mix(in srgb, var(--rule) 85%, transparent);
-        overflow: hidden;
-      }
-      .load-bar::after {
-        content: "";
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        width: 42%;
-        border-radius: 99px;
-        background: linear-gradient(90deg, transparent, var(--clay), color-mix(in srgb, var(--clay) 65%, #fff), transparent);
-        animation: cgSweep 1.35s ease-in-out infinite;
-      }
-      .load-steps {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        font-size: 11px;
-        line-height: 1.4;
-        color: var(--muted);
-      }
-      .load-step {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        font-weight: 500;
-        background: var(--card);
-        color: var(--muted);
-      }
-      .load-step.active {
-        color: var(--ink);
-      }
-      .load-step.done {
-        color: #4ade80;
-      }
-      body[data-theme="claude-paper"] .load-step.done { color: #15803d; }
-      .load-step .sdot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--muted);
-        flex-shrink: 0;
-      }
-      .load-step.active .sdot {
-        background: var(--clay);
-        box-shadow: 0 0 8px var(--clay);
-        animation: cgPulse 1s ease-in-out infinite;
-      }
-      .load-step.done .sdot { background: #4ade80; }
-      body[data-theme="claude-paper"] .load-step.done .sdot { background: #15803d; }
-      .load-skel {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        padding-top: 2px;
-      }
-      .skel-row {
-        height: 30px;
-        border-radius: 8px;
-        background: linear-gradient(
-          90deg,
-          color-mix(in srgb, var(--bg) 70%, transparent) 25%,
-          color-mix(in srgb, var(--clay) 14%, var(--bg)) 50%,
-          color-mix(in srgb, var(--bg) 70%, transparent) 75%
-        );
-        background-size: 220% 100%;
-        animation: cgShimmer 1.5s linear infinite;
-      }
-      .btn-spin {
-        display: inline-block;
-        width: 11px;
-        height: 11px;
-        margin-right: 5px;
-        vertical-align: -1.5px;
-        border-radius: 50%;
-        border: 1.8px solid currentColor;
-        border-top-color: transparent;
-        animation: cgSpin 0.75s linear infinite;
-      }
-      @keyframes cgSpin { to { transform: rotate(360deg); } }
-      @keyframes cgPulse { 0%, 100% { transform: scale(0.92); opacity: 0.65; } 50% { transform: scale(1.08); opacity: 1; } }
-      @keyframes cgSweep { 0% { left: -45%; } 100% { left: 105%; } }
-      @keyframes cgShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-      @media (prefers-reduced-motion: reduce) {
-        .load-orb .ring-outer, .load-orb .ring-inner, .load-orb svg, .load-bar::after, .skel-row, .btn-spin {
-          animation: none !important;
-        }
-      }
-      /* 1-Click Compact Top Tab Navigation */
-      .top-nav {
-        display: grid;
-        grid-template-columns: repeat(6, 1fr);
-        gap: 3px;
-        padding: 4px 12px 7px;
-        border-bottom: 1px solid var(--rule);
-        flex-shrink: 0;
-      }
-      .top-nav button {
-        padding: 4.5px 2px;
-        border-radius: 7px;
-        border: 1px solid transparent;
-        background: transparent;
-        color: var(--muted);
-        font-size: 11px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.15s ease;
-        white-space: nowrap;
-      }
-      .top-nav button:hover {
-        color: var(--ink);
-        background: color-mix(in srgb, var(--card) 75%, transparent);
-      }
-      .top-nav button[aria-current="page"] {
-        color: var(--clay);
-        background: color-mix(in srgb, var(--clay) 14%, transparent);
-        border-color: color-mix(in srgb, var(--clay) 42%, transparent);
-      }
-      /* Home Scheme Recognition & Tailored Advice Card */
       .scheme-card {
         border: 1px solid var(--rule);
         background: var(--card);
@@ -1269,25 +1085,6 @@
         margin-bottom: -3px;
       }
       /* Safe Local Environment Cleaner */
-      .clean-toolbar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        margin: 2px 0 8px;
-      }
-      .clean-toolbar small {
-        font-size: 11px;
-        color: var(--muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .clean-toolbar .btns {
-        display: flex;
-        gap: 5px;
-        flex: none;
-      }
       .clean-banner {
         border-radius: 10px;
         padding: 8px 10px;
@@ -1297,49 +1094,6 @@
         border: 1px solid color-mix(in srgb, var(--bad) 50%, var(--rule));
         background: color-mix(in srgb, var(--bad) 10%, var(--card));
         color: var(--ink);
-      }
-      .clean-banner b { color: var(--bad); }
-      .clean-banner.ok {
-        border-color: rgba(74, 222, 128, 0.42);
-        background: rgba(74, 222, 128, 0.08);
-      }
-      body[data-theme="claude-paper"] .clean-banner.ok {
-        border-color: rgba(21, 128, 61, 0.35);
-        background: rgba(21, 128, 61, 0.07);
-      }
-      .clean-banner.ok b { color: #4ade80; }
-      body[data-theme="claude-paper"] .clean-banner.ok b { color: #15803d; }
-      .clean-legend {
-        border: 1px solid var(--rule);
-        background: var(--card);
-        border-radius: 11px;
-        padding: 8px 10px;
-        margin-bottom: 8px;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-      }
-      .clean-legend-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--ink);
-      }
-      .clean-legend-head small { font-size: 10px; font-weight: 400; color: var(--muted); }
-      .clean-legend-row {
-        display: grid;
-        grid-template-columns: 48px minmax(0, 1fr);
-        align-items: baseline;
-        gap: 7px;
-        font-size: 10.5px;
-        line-height: 1.42;
-        color: var(--muted);
-      }
-      .clean-legend-row .risk-pill {
-        text-align: center;
-        padding: 1px 4px;
       }
       .clean-protect {
         border: 1px solid rgba(74, 222, 128, 0.34);
@@ -1360,6 +1114,7 @@
         gap: 6px;
       }
       body[data-theme="claude-paper"] .clean-protect > summary { color: #15803d; }
+      #cleanOverview .clean-sheet { margin-bottom: 6px; }
       .clean-protect > summary small {
         font-size: 10px;
         color: var(--muted);
@@ -1382,22 +1137,10 @@
         gap: 1px;
       }
       .clean-protect-chip small { font-size: 9.5px; color: var(--muted); }
-      .clean-sec-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin: 10px 2px 5px;
-      }
-      .clean-sec-head h3 {
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--ink);
-      }
-      .clean-sec-head .clean-sec-right {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
+      #cleanDecision { margin: 12px 0 4px; }
+      #cleanDecision .query { margin-top: 7px; }
+      #cleanResults:empty { display: none; }
+      #cleanMore summary { font-size: 12px; padding: 6px 2px; }
       .clean-link-btn {
         font-size: 10.5px;
         color: var(--clay);
@@ -1412,92 +1155,14 @@
         padding: 0 11px;
         margin-bottom: 10px;
       }
-      .clean-item {
-        padding: 9px 0;
-      }
-      .clean-item + .clean-item {
-        border-top: 1px solid var(--rule);
-      }
-      .clean-item.empty {
-        opacity: 0.56;
-      }
-      .clean-item-head {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        cursor: pointer;
-      }
-      .clean-item.empty .clean-item-head { cursor: default; }
-      input.clean-chk[type="checkbox"] {
-        flex: none;
-        width: 15px;
-        height: 15px;
-        min-width: 15px;
-        padding: 0;
-        margin: 0;
-        border: 0;
-        border-radius: 4px;
-        accent-color: var(--clay);
-        cursor: pointer;
-      }
-      .clean-item-title {
-        flex: 1;
-        min-width: 0;
-        font-size: 12px;
-        font-weight: 600;
-        color: var(--ink);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .clean-item-head .risk-pill {
-        flex: none;
-        white-space: nowrap;
-      }
-      .clean-item-sub {
-        margin: 3px 0 0 23px;
-        font-size: 10.8px;
-        line-height: 1.45;
-        color: var(--muted);
-      }
-      .clean-item-meta {
-        margin: 5px 0 0 23px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
-        font-size: 10.5px;
-      }
-      .clean-meta-tags {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 5px;
-        min-width: 0;
-      }
-      .clean-size-tag {
-        font-family: Menlo, monospace;
-        font-size: 10px;
-        padding: 1px 6px;
-        border-radius: 5px;
-        background: var(--shade);
-        color: var(--muted);
-      }
-      .clean-warn-tag {
-        font-size: 10px;
-        font-weight: 600;
-        color: var(--bad);
-      }
-      .clean-detail-btn {
-        flex: none;
-        font-size: 10.5px;
-        color: var(--clay);
-        padding: 1px 6px;
-        border-radius: 5px;
-      }
-      .clean-detail-btn:hover { background: var(--shade); }
+      .clean-item + .clean-item { border-top: 1px solid var(--rule); }
+      .clean-item > summary { gap: 6px; padding: 9px 0; font-size: 12px; }
+      .clean-item > summary span:first-child { flex: 1; min-width: 0; }
+      .clean-item .risk-pill { flex: none; }
+      .clean-item .note { padding: 0 0 8px; }
+      .clean-item[open] { padding-bottom: 8px; }
       .clean-path-list {
-        margin: 6px 0 0 23px;
+        margin: 0;
         padding: 6px 8px;
         border-radius: 8px;
         background: var(--shade);
@@ -1516,13 +1181,6 @@
         flex-direction: column;
         gap: 6px;
         margin: 10px 0 10px;
-      }
-      .clean-apply-bar .primary {
-        width: 100%;
-        padding: 9px 10px;
-        border-radius: 10px;
-        font-size: 12px;
-        font-weight: 600;
       }
       .clean-apply-sub {
         display: flex;
@@ -1599,7 +1257,7 @@
         >Claude Guard
       </div>
 
-      <button id="back" hidden title="返回总览" onclick="switchView('overview')">
+      <button id="back" hidden title="返回总览" onclick="goBack()">
         <svg
           aria-hidden="true"
           width="16"
@@ -1616,14 +1274,6 @@
       </button>
       <time id="lastUpdate">正在更新</time>
     </header>
-    <nav class="top-nav" id="topNav" aria-label="快捷导航">
-      <button data-nav="overview" aria-current="page" onclick="switchView('overview')">总览</button>
-      <button data-nav="network" onclick="switchView('network')">网络</button>
-      <button data-nav="system" onclick="switchView('system')">系统</button>
-      <button data-nav="ip" onclick="openCurrentReport()">IP体检</button>
-      <button data-nav="history" onclick="switchView('history')">趋势</button>
-      <button data-nav="settings" onclick="switchView('settings')">设置</button>
-    </nav>
     <main class="scroll" id="paneOverview" data-pane="overview">
       <div class="overall">
         <h1 id="headlineText" aria-live="polite">正在检查网络</h1>
@@ -1647,11 +1297,11 @@
           </svg>
         </summary>
         <p id="advice"></p>
-        <button onclick="switchView(issuePage)">查看详情 →</button>
+        <button onclick="switchView(issuePage)" id="issueLink">查看详情 →</button>
       </details>
       <button class="address" onclick="switchView('network')" title="查看三路出口及节点">
         <span class="row"
-          >当前出口 IP
+          >当前出口
           <span class="row"
             >网络详情
             <svg
@@ -1667,34 +1317,13 @@
             >
               <path d="M9 5l7 7-7 7" /></svg></span
         ></span>
-        <b id="mainExitIp">—</b><small id="geo">等待网络采样</small>
+        <b id="mainExitIp">—</b>
+        <span class="row">
+          <small id="geo">等待网络采样</small>
+          <small id="latency" title="当前出口延迟">—</small>
+        </span>
+        <small id="schemeNotice" hidden></small>
       </button>
-      <div class="metrics">
-        <button onclick="openTunTrend(1)" title="最近一次 TUN 请求耗时">
-          <small>当前延迟</small><b id="latency">—</b>
-        </button>
-        <button onclick="openCurrentReport()" title="查看当前出口体检">
-          <small>IP 质量</small><b id="quickIpScore">待测</b>
-        </button>
-        <button onclick="openTunTrend(24)" title="TUN 过去 24 小时采样成功率">
-          <small>24h 成功率</small><b id="successRate">—</b>
-        </button>
-      </div>
-      <div class="scheme-card" id="schemeCard" aria-live="polite">
-        <div class="scheme-head">
-          <div class="scheme-left">
-            <span class="scheme-tag" id="schemeTag">识别中</span>
-            <span class="scheme-name" id="schemeName">正在识别本地网络方案...</span>
-          </div>
-          <span class="risk-pill" id="schemePill">—</span>
-        </div>
-        <div class="scheme-badges" id="schemeBadges"></div>
-        <p class="scheme-advice" id="schemeAdvice">正在检查本机代理核心、链路隔离与防漏状态...</p>
-        <div class="scheme-actions" id="schemeActions">
-          <button onclick="openCurrentReport()">IP 深度体检</button>
-          <button onclick="switchView('settings')">修改配置</button>
-        </div>
-      </div>
       <div class="homeLinks">
         <button class="action" onclick="switchView('system')">
           <svg
@@ -1709,7 +1338,7 @@
             stroke-linejoin="round"
           >
             <path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z M8.5 12l2.5 2.5L16 9" /></svg
-          >系统检查<small id="homeChecks">—</small
+          > <span>系统检查<small id="checkHint">查看通过项和建议</small></span><b id="homeChecks">—</b
           ><svg
             aria-hidden="true"
             width="14"
@@ -1724,7 +1353,7 @@
             <path d="M9 5l7 7-7 7" />
           </svg>
         </button>
-        <button class="action" onclick="switchView('ip')">
+        <button class="action" onclick="openCurrentReport()">
           <svg
             aria-hidden="true"
             width="16"
@@ -1737,7 +1366,7 @@
             stroke-linejoin="round"
           >
             <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18" /></svg
-          >IP 深度体检<small id="quickIpText">按需查询</small
+          > <span>IP 体检<small id="quickIpText">查询当前出口信誉</small></span><b id="quickIpScore">待测</b
           ><svg
             aria-hidden="true"
             width="14"
@@ -1752,7 +1381,7 @@
             <path d="M9 5l7 7-7 7" />
           </svg>
         </button>
-        <button class="action" onclick="switchView('history')">
+        <button class="action" onclick="openTunTrend()">
           <svg
             aria-hidden="true"
             width="16"
@@ -1765,7 +1394,7 @@
             stroke-linejoin="round"
           >
             <path d="M2 13h5l3-9 4 16 3-10 2 3h3" /></svg
-          >网络历史趋势<small>1h / 24h</small
+          > <span>历史趋势<small>24 小时连通率</small></span><b id="successRate">—</b
           ><svg
             aria-hidden="true"
             width="14"
@@ -1783,17 +1412,30 @@
       </div>
     </main>
     <section class="scroll" data-pane="network" hidden>
+      <p class="note" id="networkIssues"></p>
+      <div class="scheme-card" id="schemeCard" hidden>
+        <div class="scheme-head">
+          <div class="scheme-left">
+            <span class="scheme-tag" id="schemeTag">识别中</span>
+            <span class="scheme-name" id="schemeName">正在识别本地网络方案...</span>
+          </div>
+          <span class="risk-pill" id="schemePill">—</span>
+        </div>
+        <div class="scheme-badges" id="schemeBadges"></div>
+        <p class="scheme-advice" id="schemeAdvice">正在检查本机代理核心、链路隔离与防漏状态...</p>
+        <div class="scheme-actions" id="schemeActions"></div>
+      </div>
       <div class="row">
         <h3>出口与线路</h3>
         <small id="networkStamp"></small>
       </div>
       <div class="box">
         <div class="line" id="cardTun">
-          <div class="metric"><i class="dot"></i>TUN 出口</div>
+          <div class="metric"><i class="dot"></i>当前出口</div>
           <span class="mono">检测中</span><small>—</small>
         </div>
         <div class="line" id="card7890">
-          <div class="metric"><i class="dot"></i>代理 7890</div>
+          <div class="metric"><i class="dot"></i><span id="proxyLabel">本机代理</span></div>
           <span class="mono">检测中</span><small>—</small>
         </div>
         <div class="line" id="cardDaily">
@@ -1835,69 +1477,25 @@
         </div>
         <p class="note" id="expect"></p>
       </div>
-      <p class="note" id="networkIssues"></p>
-      <button class="action" onclick="openCurrentReport()">
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.65"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18" /></svg
-        >检测当前出口<small></small
-        ><svg
-          aria-hidden="true"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.65"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
     </section>
     <section class="scroll" data-pane="system" id="paneSystem" hidden>
       <div class="row">
-        <h3 id="scoreNum"></h3>
+        <h3 id="scoreNum">正在读取检查结果</h3>
         <small id="systemCount"></small>
       </div>
+      <p class="note" id="systemAdvice"></p>
       <div id="confirmNote" hidden></div>
       <div id="systemList"></div>
-      <p class="note">同一项连续两次异常才确认，连续两次正常后解除。建议项随全检更新。</p>
-      <button class="action" onclick="openCleanPane()">
-        换号清理提示词<small>只读扫描 · 复制给 Agent</small
-        ><svg
-          aria-hidden="true"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.65"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
+      <p class="note">同一项连续两次异常才会确认，连续两次恢复正常后解除。</p>
     </section>
     <section class="scroll" data-pane="history" hidden>
       <section class="chart">
         <div class="row">
           <h3>网络趋势</h3>
           <div class="trendChoices" role="group" aria-label="采样线路">
-            <button data-route="tun" aria-pressed="true" onclick="chooseTrend('tun')">TUN</button>
+            <button data-route="tun" aria-pressed="true" onclick="chooseTrend('tun')">当前</button>
             <button data-route="proxy7890" aria-pressed="false" onclick="chooseTrend('proxy7890')">
-              7890
+              代理
             </button>
             <button data-route="daily" aria-pressed="false" onclick="chooseTrend('daily')">日常</button>
           </div>
@@ -1924,68 +1522,51 @@
         <small id="trendWarning" hidden>本地保存失败，暂时仅在本次运行中显示。</small>
       </section>
 
+      <p class="note" id="trendAdvice"></p>
       <p class="note">中断按连续采样从成功变为失败计数。图中展示实际请求耗时，休眠空档不计入成功率。</p>
     </section>
     <div class="scroll" id="paneIP" data-pane="ip" hidden>
-      <div class="query">
-        <button id="current" onclick="runIPDiagnosis('')">当前出口</button
-        ><button id="daily" onclick="runIPDiagnosis('--daily')">日常分流</button>
+      <div class="query" role="group" aria-label="检测哪个出口">
+        <button id="current" onclick="selectIP('')">当前出口</button
+        ><button id="daily" onclick="selectIP('--daily')">日常分流</button>
       </div>
-      <form onsubmit="event.preventDefault();runIPDiagnosis(byId('customIpInput').value.trim())">
-        <input
-          id="customIpInput"
-          placeholder="输入其他 IP 地址"
-          aria-label="其他 IP 地址"
-          maxlength="45"
-          autocomplete="off"
-          spellcheck="false"
-          pattern="[0-9a-fA-F:.]+"
-          required
-        /><button id="btnIpGo" class="submit primary">诊断</button>
-      </form>
-      <div class="ip-loading" id="ipLoading" hidden aria-live="polite">
-        <div class="load-hero">
-          <div class="load-orb" aria-hidden="true">
-            <span class="ring-outer"></span>
-            <span class="ring-inner"></span>
-            <svg viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2l1.6 6.2 5.2-3.8-3.8 5.2L21.2 12l-6.2 1.6 3.8 5.2-5.2-3.8L12 21.2l-1.6-6.2-5.2 3.8 3.8-5.2L2.8 12l6.2-1.6-3.8-5.2 5.2 3.8L12 2z" />
-            </svg>
-          </div>
-          <div class="load-copy">
-            <div class="load-title" id="loadTitle">正在深度体检</div>
-            <div class="load-sub" id="loadTarget">并行探测多站情报与防漏...</div>
-          </div>
-        </div>
-        <div class="load-bar" aria-hidden="true"></div>
-        <div class="load-steps">
-          <div class="load-step active" id="lstep0"><span class="sdot"></span><span>探测 Layer3 · RIPEstat · GreyNoise · Shodan · 同段 /24</span></div>
-          <div class="load-step" id="lstep1"><span class="sdot"></span><span>并行核验 Scamalytics(OpenResProxy) · ip.net.coffee 等多站</span></div>
-          <div class="load-step" id="lstep2"><span class="sdot"></span><span>交叉研判真伪家宽 · DNS/WebRTC 防漏并生成验货单</span></div>
-        </div>
-        <div class="load-skel" aria-hidden="true">
-          <div class="skel-row"></div>
-          <div class="skel-row" style="animation-delay:0.15s"></div>
-          <div class="skel-row" style="animation-delay:0.3s"></div>
-        </div>
-      </div>
+      <details class="fold" id="otherIP">
+        <summary>查询其他 IP</summary>
+        <form onsubmit="event.preventDefault();runIPDiagnosis(byId('customIpInput').value.trim())">
+          <input
+            id="customIpInput"
+            placeholder="输入其他 IP 地址"
+            aria-label="其他 IP 地址"
+            maxlength="45"
+            autocomplete="off"
+            spellcheck="false"
+            pattern="[0-9a-fA-F:.]+"
+            required
+          /><button id="btnIpGo" class="submit primary">诊断</button>
+        </form>
+      </details>
+      <p class="note" id="ipLoading" role="status" hidden></p>
       <div class="report" id="ipReportBox" aria-live="polite">
         <span class="number" id="ipScoreNum">—</span>
         <h2 id="ipVerdictTitle">正在查询出口信息</h2>
+        <p id="ipAdvice" hidden></p>
         <div class="ip-tier-row" id="ipTierRow" hidden>
           <div class="ip-tier-left">
             <span class="risk-pill" id="ipTierBadge">—</span>
             <span class="ip-tier-bar" id="ipTierBar"></span>
           </div>
-          <button type="button" class="cfg-btn" id="btnCopyCheckup" onclick="copyIPCheckupMarkdown()">复制验货单</button>
         </div>
-        <div class="ip-chips" id="ipCheckupChips" hidden></div>
         <p id="ipVerdictMeta"></p>
         <p id="ipVerdictSummary"></p>
       </div>
+      <details class="fold" id="ipInfo" hidden>
+        <summary>体检明细<small id="dimHint"></small></summary>
+        <div class="ip-chips" id="ipCheckupChips" hidden></div>
+        <div id="ipDimList"></div>
+      </details>
       <details id="sourceDetails" hidden>
         <summary>
-          来源可信度<small id="sourceCount"></small
+          检测来源<small id="sourceCount"></small
           ><svg
             aria-hidden="true"
             viewBox="0 0 24 24"
@@ -2003,9 +1584,8 @@
         <p class="note">仅计入目标地址一致且有有效字段的来源。数量反映覆盖度，不能保证判断准确。</p>
         <div id="sourceList"></div>
       </details>
-      <div id="ipDimList"></div>
-      <details id="routes" open hidden aria-label="多站评分与深度情报">
-        <summary>深度情报与防漏实测<small>Layer3 · GreyNoise · 多站</small>›</summary>
+      <details id="routes" class="fold" hidden>
+        <summary>网络与泄漏检测<small id="routeHint"></small></summary>
         <div id="routeRows"></div>
         <div class="cfg-row" style="margin-top:6px">
           <button class="cfg-btn" style="flex:1" onclick="send('openBrowserLeaks',{page:'dns'})">BrowserLeaks DNS ↗</button>
@@ -2017,6 +1597,7 @@
     </div>
 
     <section class="scroll" data-pane="settings" id="paneSettings" hidden>
+      <p class="note">首次使用可直接在首页检测。仅在需要时更改下方配置。</p>
       <div class="sheet">
         <label class="option"
           >界面主题<select id="theme" aria-label="界面主题" onchange="selectTheme(this.value)">
@@ -2036,212 +1617,233 @@
         </button>
       </div>
 
-      <h3>出口与环境配置</h3>
-      <div class="cfg-box">
-        <div class="cfg-row">
-          <input id="cfgExpectedIp" type="text" placeholder="固定出口 IP（留空则仅监测连通性）" />
-          <button class="cfg-btn primary" onclick="saveExpectedIp()">保存</button>
+      <details class="fold">
+        <summary>网络配置<small>可选</small></summary>
+        <p class="note">只需检查连通性时，预期出口可留空。固定出口变化后会提醒你。</p>
+        <div class="cfg-box">
+          <div class="cfg-row">
+            <input id="cfgExpectedIp" type="text" placeholder="固定出口 IP（留空则仅监测连通性）" />
+            <button class="cfg-btn primary" onclick="saveExpectedIp()">保存</button>
+          </div>
+          <div class="cfg-row">
+            <button class="cfg-btn primary" style="flex:1" onclick="send('lockCurrentIP')">将当前 IP 设为预期出口</button>
+            <button class="cfg-btn" onclick="clearExpectedIp()">取消固定</button>
+          </div>
+          <div class="cfg-row">
+            <input id="cfgIpqsKey" type="password" placeholder="IPQualityScore 免费 API Key（可选）" />
+            <button class="cfg-btn" onclick="saveIpqsKey()">保存</button>
+          </div>
+          <p class="note" id="cfgMeta" style="margin:0">自动识别代理端口与网卡...</p>
         </div>
-        <div class="cfg-row">
-          <button class="cfg-btn primary" style="flex:1" onclick="send('lockCurrentIP')">一键锁定当前 Claude 出口 IP</button>
-          <button class="cfg-btn" onclick="clearExpectedIp()">清除</button>
-        </div>
-        <div class="cfg-row">
-          <input id="cfgIpqsKey" type="password" placeholder="IPQualityScore 免费 API Key（可选）" />
-          <button class="cfg-btn" onclick="saveIpqsKey()">保存</button>
-        </div>
-        <p class="note" id="cfgMeta" style="margin:0">自动识别代理端口与网卡...</p>
-      </div>
 
-      <h3>小白一键防漏工具箱</h3>
-      <div class="tool-grid">
-        <button class="tool-card-btn" onclick="send('fixIPv6')">
-          <span>一键锁 IPv6</span>
-          <small>设为仅本地链接</small>
+        <details>
+          <summary>
+            高级路由参数<small>端口、分组、时区</small
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </summary>
+          <div class="cfg-box" style="margin-top:6px">
+            <div class="cfg-label">本地代理端口（0 或留空 = 自动探测）</div>
+            <div class="cfg-row">
+              <input id="cfgProxyPort" type="text" placeholder="自动（如 7890 / 7897）" />
+              <input id="cfgExpectedTz" type="text" placeholder="时区（留空自动对齐）" />
+            </div>
+            <div class="cfg-label">Mihomo 分组名与落地关键词（留空 = 自动发现）</div>
+            <div class="cfg-row">
+              <input id="cfgClaudeGroup" type="text" placeholder="Claude 分组（如 Claude-Static）" />
+            </div>
+            <div class="cfg-row">
+              <input id="cfgFrontGroup" type="text" placeholder="前置分组（直连留空）" />
+              <input id="cfgLandingKw" type="text" placeholder="落地关键词" />
+            </div>
+            <div class="cfg-row">
+              <button class="cfg-btn primary" style="flex:1" onclick="saveAdvancedConfig()">保存高级参数</button>
+              <button class="cfg-btn" onclick="resetAutoConfig()">恢复自动探测</button>
+            </div>
+          </div>
+        </details>
+      </details>
+      <details class="fold" id="advancedTools">
+        <summary>高级工具<small>更改系统设置或生成脚本</small></summary>
+        <div class="tool-grid">
+          <button class="tool-card-btn" onclick="send('fixIPv6')">
+            <span>限制 IPv6</span>
+            <small>设为仅本地链接</small>
+          </button>
+          <button class="tool-card-btn" onclick="send('fixTimezone')">
+            <span>修改系统时区</span>
+            <small>关闭自动时区</small>
+          </button>
+        </div>
+        <details id="scriptOptions">
+          <summary>
+            Clash / Mihomo 脚本<small>生成并复制</small
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </summary>
+          <div class="cfg-box" style="margin-top:6px">
+            <div class="cfg-row">
+              <input id="genServer" type="text" placeholder="静态出口 IP（如 198.51.100.10）" />
+              <input id="genPort" type="text" value="443" style="max-width:64px" placeholder="端口" />
+            </div>
+            <div class="cfg-row">
+              <select id="genType" style="max-width:92px">
+                <option value="http">HTTP</option>
+                <option value="socks5">SOCKS5</option>
+              </select>
+              <input id="genDialer" type="text" placeholder="前置分组名（直连留空）" />
+            </div>
+            <div class="cfg-row">
+              <input id="genUser" type="text" placeholder="用户名（无认证留空）" />
+              <input id="genPass" type="password" placeholder="密码（无认证留空）" />
+            </div>
+            <button class="cfg-btn primary" onclick="generateClashScript()">生成并复制完整防漏脚本</button>
+            <p class="note" style="margin:0">含全量 Claude/Stripe/KYC/遥测域名 + DoH Fake-IP + strict-route + 关 IPv6。</p>
+          </div>
+        </details>
+      </details>
+      <details class="fold" id="diagnostics">
+        <summary>诊断与日志</summary>
+        <button class="action" onclick="send('copySanitizedReport')">
+          复制脱敏报告<small>用于求助</small>
         </button>
-        <button class="tool-card-btn" onclick="send('fixTimezone')">
-          <span>一键对齐时区</span>
-          <small>关自动 · 对齐出口</small>
+
+        <p class="note">前台每 10 秒检查，后台稳定时约 30 秒。外网定期采样，当前出口的 IP 报告会自动更新。</p>
+        <details>
+          <summary>
+            实时连接<small id="connCount"></small
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </summary>
+          <div id="connList"></div>
+        </details>
+        <details>
+          <summary>
+            运行日志<small id="logCount"></small
+            ><svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 5l7 7-7 7" />
+            </svg>
+          </summary>
+          <div id="logList"></div>
+        </details>
+
+        <button class="action" onclick="send('openLog')">
+          打开系统日志<small>控制台</small
+          ><svg
+            aria-hidden="true"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 19 19 5M6 5h13v13" />
+          </svg>
         </button>
-      </div>
-      <button class="action" onclick="openCleanPane()">
-        换号清理提示词（只读）<small>生成防误删 Prompt · 给 Agent</small>
-      </button>
-      <button class="action" onclick="send('copySanitizedReport')">
-        复制脱敏体检报告<small>自动打码 IP · 适合求助</small>
-      </button>
-
-      <details>
-        <summary>
-          Clash / Mihomo 防漏脚本生成器<small>一键复制</small
-          ><svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </summary>
-        <div class="cfg-box" style="margin-top:6px">
-          <div class="cfg-row">
-            <input id="genServer" type="text" placeholder="静态出口 IP（如 198.51.100.10）" />
-            <input id="genPort" type="text" value="443" style="max-width:64px" placeholder="端口" />
-          </div>
-          <div class="cfg-row">
-            <select id="genType" style="max-width:92px">
-              <option value="http">HTTP</option>
-              <option value="socks5">SOCKS5</option>
-            </select>
-            <input id="genDialer" type="text" placeholder="前置分组名（直连留空）" />
-          </div>
-          <div class="cfg-row">
-            <input id="genUser" type="text" placeholder="用户名（无认证留空）" />
-            <input id="genPass" type="password" placeholder="密码（无认证留空）" />
-          </div>
-          <button class="cfg-btn primary" onclick="generateClashScript()">生成并复制完整防漏脚本</button>
-          <p class="note" style="margin:0">含全量 Claude/Stripe/KYC/遥测域名 + DoH Fake-IP + strict-route + 关 IPv6。</p>
-        </div>
       </details>
-
-      <details>
-        <summary>
-          高级路由参数（端口 / 分组 / 时区）<small>可自定义</small
-          ><svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </summary>
-        <div class="cfg-box" style="margin-top:6px">
-          <div class="cfg-label">本地代理端口（0 或留空 = 自动探测）</div>
-          <div class="cfg-row">
-            <input id="cfgProxyPort" type="text" placeholder="自动（如 7890 / 7897）" />
-            <input id="cfgExpectedTz" type="text" placeholder="时区（留空自动对齐）" />
-          </div>
-          <div class="cfg-label">Mihomo 分组名与落地关键词（留空 = 自动发现）</div>
-          <div class="cfg-row">
-            <input id="cfgClaudeGroup" type="text" placeholder="Claude 分组（如 Claude-Static）" />
-          </div>
-          <div class="cfg-row">
-            <input id="cfgFrontGroup" type="text" placeholder="前置分组（直连留空）" />
-            <input id="cfgLandingKw" type="text" placeholder="落地关键词" />
-          </div>
-          <div class="cfg-row">
-            <button class="cfg-btn primary" style="flex:1" onclick="saveAdvancedConfig()">保存高级参数</button>
-            <button class="cfg-btn" onclick="resetAutoConfig()">恢复自动探测</button>
-          </div>
-        </div>
-      </details>
-
-      <h3>高级与日志</h3>
-      <p class="note">前台每 10 秒检查，后台稳定时约 30 秒。外网每 5 分钟采样，IP 体检按需查询。</p>
-      <details>
-        <summary>
-          实时连接<small id="connCount"></small
-          ><svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </summary>
-        <div id="connList"></div>
-      </details>
-      <details>
-        <summary>
-          运行日志<small id="logCount"></small
-          ><svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            width="14"
-            height="14"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M9 5l7 7-7 7" />
-          </svg>
-        </summary>
-        <div id="logList"></div>
-      </details>
-
-      <button class="action" onclick="send('openLog')">
-        打开系统日志<small>控制台</small
-        ><svg
-          aria-hidden="true"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.65"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M5 19 19 5M6 5h13v13" />
-        </svg>
-      </button>
       <p class="note">建议使用 Brave 打开 Claude。</p>
       <button class="action quit" onclick="send('quit')">退出 Claude Guard</button>
     </section>
     <section class="scroll" data-pane="clean" id="paneClean" hidden>
-      <div class="clean-toolbar">
-        <small id="cleanScanTime">100% 只读扫描 · 不删任何文件</small>
-        <div class="btns">
-          <button class="cfg-btn" id="btnCleanRescan" onclick="triggerCleanerScan()">重扫</button>
+      <div class="result-lead" role="status">
+        <h2 id="resultTitle">正在检测环境</h2>
+        <p class="note" id="resultNext">正在检查网络、系统和本机记录。</p>
+      </div>
+      <div class="sheet result-links">
+        <button class="action" id="networkResult" onclick="switchView('network')">网络连接<small id="netOutcome">检测中</small></button>
+        <button class="action" id="systemResult" onclick="switchView('system')">系统检查<small id="systemOutcome">检测中</small></button>
+        <button class="action" onclick="openCurrentReport()">IP 体检<small id="ipOutcome">查看最新报告</small></button>
+      </div>
+      <details id="cleanOverview" class="fold">
+        <summary>本机记录<small id="cleanCount">检查中</small></summary>
+        <p class="note" id="cleanExplanation"></p>
+        <div id="cleanReport" hidden>
+          <div class="clean-sheet" id="cleanResults"></div>
+          <details id="cleanMore" class="fold">
+            <summary>未发现记录<small id="cleanOtherCount"></small></summary>
+            <p class="note" id="cleanOtherList"></p>
+          </details>
+          <div class="clean-banner" id="cleanProcBanner" hidden></div>
+        </div>
+      </details>
+      <div id="cleanDecision" hidden>
+        <h3>需要清理吗？<small>不确定时建议保留</small></h3>
+        <div class="query" role="group" aria-label="是否需要清理">
+          <button id="reviewSkip" aria-pressed="false" onclick="chooseReview('inspect')">暂不清理</button>
+          <button id="reviewPlan" aria-pressed="false" onclick="chooseReview('plan')">准备清理</button>
         </div>
       </div>
-
-      <div class="clean-banner ok">
-        <b>只读安全模式：</b>ClaudeGuard 绝不直接删改你的文件或钥匙串。勾选需要处理的范围后，一键复制防误删提示词，交给你的 Agent 逐项确认执行。
+      <div class="clean-apply-bar">
+        <div class="clean-apply-hint" id="cleanHint" aria-live="polite"></div>
+        <details class="fold" id="extraPrompts">
+          <summary>更多提示词选项<small>预览或复制通用版</small></summary>
+          <div class="clean-apply-sub">
+            <button class="cfg-btn" onclick="copyReview(true)">预览提示词</button>
+            <button class="cfg-btn" onclick="copyReview(false, true)">复制通用版</button>
+          </div>
+          <p class="note">通用版不含本机信息。复制不会执行清理。</p>
+        </details>
       </div>
-      <div class="clean-banner" id="cleanProcBanner" hidden></div>
-
-      <div class="clean-legend">
-        <div class="clean-legend-head">
-          <span>风险等级说明</span>
-          <small>已内置防误删红线</small>
+      <div class="clean-prompt-box" id="cleanPromptBox" hidden>
+        <div class="clean-prompt-head">
+          <span>提示词预览</span>
+          <button class="clean-link-btn" onclick="byId('cleanPromptBox').hidden = true">收起</button>
         </div>
-        <div class="clean-legend-row">
-          <span class="risk-pill ok">低风险</span>
-          <span>纯缓存、日志或设备标记，重启自动重建，零副作用</span>
-        </div>
-        <div class="clean-legend-row">
-          <span class="risk-pill warn">中风险</span>
-          <span>旧身份字段、对话或会话（保留 MCP/Memory），提示词要求先备份</span>
-        </div>
-        <div class="clean-legend-row">
-          <span class="risk-pill alert">高风险</span>
-          <span>钥匙串密钥（需重登·默认不选）或历史多号目录，需逐项二次确认</span>
-        </div>
+        <pre class="clean-prompt-pre" id="cleanPromptPre"></pre>
       </div>
-
+      <details class="fold" id="cleanConfig" hidden>
+        <summary>本机配置摘要<small>通用版不包含</small></summary>
+        <p class="note" id="cleanConfigText"></p>
+      </details>
       <details class="clean-protect">
         <summary>
-          <span>🔒 提示词永久保护：Skills · Plugins · Memory · MCP</span>
+          <span>受保护的设置与数据</span>
           <small>详情</small>
           <svg
             aria-hidden="true"
@@ -2261,39 +1863,6 @@
           <div class="clean-protect-chip"><span>正在扫描...</span><small>—</small></div>
         </div>
       </details>
-
-      <div class="clean-sec-head">
-        <h3>推荐纳入范围（换号防关联）</h3>
-        <div class="clean-sec-right">
-          <small id="cleanRecStat">扫描中</small>
-          <button class="clean-link-btn" onclick="resetCleanSelection(true)">默认</button>
-          <button class="clean-link-btn" onclick="resetCleanSelection(false)">清空</button>
-        </div>
-      </div>
-      <div class="clean-sheet" id="cleanRecList"></div>
-
-      <div class="clean-sec-head">
-        <h3>可选纳入范围（默认不选）</h3>
-        <small id="cleanOptStat">—</small>
-      </div>
-      <div class="clean-sheet" id="cleanOptList"></div>
-
-      <div class="clean-apply-bar">
-        <button class="primary" id="btnCleanApply" onclick="copyTailoredPrompt(false)">复制专属清理提示词</button>
-        <div class="clean-apply-sub">
-          <button class="cfg-btn" onclick="copyTailoredPrompt(true)">预览提示词</button>
-          <button class="cfg-btn" onclick="copyGenericPrompt()">复制通用版（不含本机路径）</button>
-        </div>
-        <div class="clean-apply-hint">复制后直接粘贴给 Claude / Codex / Cursor / Cindy 等 Agent 即可</div>
-      </div>
-
-      <div class="clean-prompt-box" id="cleanPromptBox" hidden>
-        <div class="clean-prompt-head">
-          <span id="cleanPromptTitle">清理提示词预览</span>
-          <button class="clean-link-btn" onclick="byId('cleanPromptBox').hidden = true">收起</button>
-        </div>
-        <pre class="clean-prompt-pre" id="cleanPromptPre"></pre>
-      </div>
 
       <details class="clean-fold">
         <summary>
@@ -2320,7 +1889,7 @@
     </section>
     <div id="toolToast" class="tool-toast" hidden></div>
     <footer>
-      <button id="btnRefresh" onclick="triggerRefresh()" title="立即刷新">
+      <button id="btnRefresh" hidden onclick="triggerRefresh()" title="立即刷新">
         <svg
           aria-hidden="true"
           width="15"
@@ -2333,23 +1902,18 @@
           stroke-linejoin="round"
         >
           <path d="M20 11a8 8 0 1 0-2 6 M20 4v7h-7" /></svg
-        >刷新</button
-      ><button onclick="send('openClash')">
-        Clash Verge
-        <svg
-          aria-hidden="true"
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.65"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <path d="M5 19 19 5M6 5h13v13" />
-        </svg></button
-      ><button id="preferences" onclick="switchView('settings')">
+        ><span id="refreshLabel">刷新</span>
+      </button>
+      <button id="btnStart" class="primary" onclick="openCleanPane()" title="刷新网络和系统检查，只读扫描本机记录">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5Z M8 12l3 3 5-6"/>
+        </svg>
+        一键环境检测
+      </button>
+      <button id="btnCleanApply" class="primary" onclick="copyReview(false)" hidden>复制检查提示词</button>
+      <button id="btnCopyCheckup" onclick="copyIPCheckupMarkdown()" hidden>复制 IP 报告</button>
+      <button id="btnProxy" onclick="send('openClash')" hidden>打开代理 ↗</button>
+      <button id="preferences" onclick="switchView('settings')">
         <svg
           aria-hidden="true"
           width="16"
@@ -2438,6 +2002,12 @@
           ? `${points.length} 次采样 · 失败 ${points.length - valid.length} 次 · 最近 ${clock(previous[0])}`
           : "此时段暂无采样";
         put("trendTip", tip);
+        put("trendAdvice", current === null
+          ? "还没有采样。点下方「刷新采样」获取当前结果。"
+          : current < 0 ? "最近一次连接失败。请确认网络已连接，再刷新采样。"
+          : points.length === 1 ? "首次采样成功。积累更多数据后即可查看趋势。"
+          : valid.length === points.length ? "已采集的样本全部连接成功。"
+          : "最近一次连接成功，所选时段内有过失败。");
         byId("ecgSvg").setAttribute("aria-label", tip + "，平均耗时 " + msText(mean));
       }
 
@@ -2469,11 +2039,40 @@
         pressed("btnPin", isPinned);
         send("togglePin", { pinned: isPinned });
       }
+      let fullBusy = false, auditBusy = false, fullUnavailable = false;
+      let auditState = "idle", auditTimer, startedAt = 0, ipSummaryLevel = "";
+      function updateFooter() {
+        const ip = page === "ip", audit = page === "clean", home = page === "overview";
+        const busy = ip ? byId("btnIpGo").disabled : fullBusy || (audit && auditBusy);
+        document.querySelector("footer").hidden = page === "settings";
+        byId("btnStart").hidden = !home;
+        byId("preferences").hidden = !["overview", "network", "system"].includes(page);
+        byId("btnProxy").hidden = page !== "network" || latestStatus?.scheme?.quick_action?.id === "openClash";
+        byId("btnCleanApply").hidden = !audit;
+        byId("btnCleanApply").disabled = auditBusy || fullBusy;
+        byId("btnCopyCheckup").hidden = !ip || !lastCheckupMarkdown || busy;
+        const refresh = byId("btnRefresh");
+        refresh.hidden = home;
+        refresh.disabled = busy;
+        refresh.setAttribute("aria-busy", String(busy));
+        const label = busy ? "检测中" : ip ? "重新查询" : page === "history" ? "刷新采样" : "重新检测";
+        put("refreshLabel", label);
+        refresh.title = label;
+      }
       function refreshing(active) {
-        byId("btnRefresh").setAttribute("aria-busy", String(active));
-        byId("btnRefresh").disabled = active;
+        fullBusy = active;
         clearTimeout(refreshTimer);
-        if (active) refreshTimer = setTimeout(() => refreshing(false), 30000);
+        if (active) {
+          startedAt = Math.floor(Date.now() / 1000);
+          fullUnavailable = false;
+          refreshTimer = setTimeout(() => {
+            fullUnavailable = true;
+            refreshing(false);
+            if (page !== "clean") window.onToolToast({ ok:false, text:"检测超时，请重试" });
+          }, 30000);
+        }
+        updateFooter();
+        if (page === "clean") renderReview();
       }
       let localStamp = "正在更新",
         ipStamp = "按需查询";
@@ -2486,6 +2085,8 @@
       function resetSummary(message) {
         summaryIP = "";
         summaryTime = 0;
+        cachedCurrent = null;
+        ipSummaryLevel = "";
         put("quickIpScore", "待测");
         put("quickIpText", "点击更新");
         byId("quickIpScore").title = message;
@@ -2495,6 +2096,10 @@
         byId("quickIpText").title = "";
       }
       function triggerRefresh() {
+        if (page === "clean") {
+          startReview();
+          return;
+        }
         if (!byId("paneIP").hidden) {
           runIPDiagnosis(ipTarget);
           return;
@@ -2502,20 +2107,28 @@
         refreshing(true);
         send("refresh");
       }
+      let cachedCurrent;
       function openCurrentReport() {
-        if (ipTarget && !byId("btnIpGo").disabled) {
+        if (ipTarget) {
           ipTarget = "";
           reportTime = 0;
+          byId("otherIP").open = false;
+          ipBusy(false);
+          if (cachedCurrent && cachedCurrent.ip === lastNetwork?.tun?.ip && Date.now() - summaryTime < reportTTL) {
+            clearReport("正在查询", "");
+            window.updateIPReport(cachedCurrent, true);
+          }
         }
         switchView("ip");
       }
       const pageNames = {
         network: "网络详情",
         system: "系统检查",
-        history: "网络历史趋势",
-        ip: "IP 深度体检",
+        history: "历史趋势",
+        ip: "IP 体检",
         settings: "设置",
-        clean: "换号清理提示词",
+        clean: "环境检测",
+        overview: "首页",
       };
       let page = "overview",
         reportGeo = "",
@@ -2531,29 +2144,36 @@
         put("geo", label);
         byId("geo").title = label;
       }
-      function openTunTrend(hours) {
+      function openTunTrend() {
         historyRoute = "tun";
-        historyHours = hours;
+        historyHours = 24;
         switchView("history");
       }
-      function switchView(view) {
-        const home = view === "overview",
-          ip = view === "ip";
+      const backStack = [];
+      function goBack() {
+        switchView(backStack.pop() || "overview", true);
+      }
+      function switchView(view, returning = false) {
+        if (page === view) return;
+        if (view === "overview") backStack.length = 0;
+        else if (!returning) backStack.push(page);
+        const home = view === "overview", ip = view === "ip";
         page = view;
         for (const pane of document.querySelectorAll("[data-pane]")) {
           pane.hidden = pane.dataset.pane !== view;
-          if (!pane.hidden) pane.scrollTop = 0;
+          if (!pane.hidden && !returning) pane.scrollTop = 0;
         }
         document.querySelector(".brand").hidden = !home;
         byId("back").hidden = home;
+        const backTitle = "返回" + pageNames[backStack[backStack.length - 1] || "overview"];
+        byId("back").title = backTitle;
+        byId("back").setAttribute("aria-label", backTitle);
         put("pageTitle", pageNames[view] || "");
-        for (const btn of document.querySelectorAll("#topNav [data-nav]")) {
-          if (btn.dataset.nav === view) btn.setAttribute("aria-current", "page");
-          else btn.removeAttribute("aria-current");
-        }
-        pressed("preferences", view === "settings");
+        byId("lastUpdate").hidden = view === "settings";
         put("lastUpdate", ip ? ipStamp : localStamp);
-        byId("btnRefresh").title = ip ? "重新查询当前报告" : "立即全检";
+        updateFooter();
+        if (view === "clean") renderReview();
+        renderPageDetails();
         if (view === "history") drawTrend();
         if (
           ip &&
@@ -2565,7 +2185,7 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && page !== "overview" && e.target.tagName !== "SELECT") {
           e.preventDefault();
-          switchView("overview");
+          goBack();
         }
       });
       function renderStatus(data, state, count) {
@@ -2582,16 +2202,19 @@
             }[state];
         put("headlineText", title || "正在检查网络");
         const advisory = (data.shields || []).filter((x) => x.advisory && x.level !== "ok").length;
-        put(
-          "scoreSub",
-          active
-            ? count
-            : advisory
-              ? count + " · " + advisory + " 项建议待查看"
-              : data.total && data.passed === data.total
-                ? "常规检查全部通过"
-                : count,
-        );
+        put("checkHint", advisory ? advisory + " 项建议待查看" : "常规检查与建议");
+        const scheme = data.scheme;
+        const notice = byId("schemeNotice");
+        notice.hidden = !["warn", "alert"].includes(scheme?.level);
+        notice.className = level(scheme?.level);
+        notice.textContent = notice.hidden ? "" : "网络配置 · " + (scheme.suitability || "建议检查");
+        if (!notice.hidden && state === "secure") {
+          put("headlineText", "网络配置待检查");
+          document.body.dataset.state = scheme.level;
+        }
+        const allPassed = data.total && data.passed === data.total;
+        put("scoreSub", !notice.hidden && !active ? "点下方「网络详情」查看建议"
+          : !active && allPassed ? "常规检查全部通过" : count);
         const card = byId("attention");
         card.hidden = !active;
         if (!active) {
@@ -2602,6 +2225,7 @@
         const name = issue.replace(/^(已确认|复查中|恢复待确认)\s*·\s*/, "");
         const direct = /出口变化|出口不可达|落地分组/.test(name);
         issuePage = direct ? "network" : "system";
+        put("issueLink", direct ? "查看网络详情 →" : "查看系统检查 →");
         const item = (data.shields || []).find((x) => !x.advisory && x.name === name);
         put("issueName", name || "网络检查");
         const advice = recovery
@@ -2634,17 +2258,30 @@
         else if (data.loc) detail += " · " + data.loc;
         card.querySelector("small").textContent = detail;
       }
+      let latestStatus;
+      function renderPageDetails() {
+        const data = latestStatus;
+        if (!data) return;
+        if (page === "network") renderScheme(data.scheme);
+        if (page === "system") renderChecks(data);
+        if (page === "settings" && byId("diagnostics").open) renderLogs(data);
+      }
+      byId("diagnostics").addEventListener("toggle", renderPageDetails);
       window.updateTelemetry = function (data) {
-        if (data.mode === "full") refreshing(false);
+        latestStatus = data;
+        if (data.mode === "full" && (!data.epoch || data.epoch >= startedAt)) {
+          fullUnavailable = !data.network?.tun || !data.total;
+          refreshing(false);
+        }
         const state = data.overall || "loading";
         document.body.dataset.state = state;
         const score = Number.isFinite(data.score) ? data.score : 0;
-        put("scoreNum", "检查得分 " + score + "%");
+        put("scoreNum", "得分 " + score + "%");
         const count = data.passed + " / " + data.total + " 项通过";
-        put("homeChecks", data.passed + " / " + data.total);
+        put("homeChecks", data.total ? data.passed + " / " + data.total : "—");
         renderStatus(data, state, count);
-        renderScheme(data.scheme);
-        put("expect", "预期出口 " + (data.expected_ip || "—"));
+        put("proxyLabel", data.proxy_port ? "代理 " + data.proxy_port : "本机代理");
+        put("expect", data.expected_ip ? "预期出口 " + data.expected_ip : "未固定出口，当前只检查连通性。");
         localStamp = data.timestamp ? data.timestamp + " 更新" : "正在更新";
         put("lastUpdate", byId("paneIP").hidden ? localStamp : ipStamp);
         byId("lastUpdate").title =
@@ -2664,7 +2301,10 @@
           if (ipTarget === "--daily" && lastNetwork.daily?.ip !== reportIP) reportTime = 0;
           if (summaryIP && lastNetwork.tun?.ip !== summaryIP) {
             resetSummary("出口已变化，点击重新检测");
-            if (!ipTarget) reportTime = 0;
+            if (!ipTarget) {
+              reportTime = 0;
+              if (!byId("btnIpGo").disabled) clearReport("出口已变化", "请点「重新查询」检测新出口。");
+            }
           }
           const tun = lastNetwork.tun || {};
           metric("cardTun", tun);
@@ -2697,15 +2337,31 @@
           put("networkStamp", last ? clock(last[0]) + " 采样" : "等待采样");
           if (page === "history") drawTrend();
         }
+        renderPageDetails();
+        if (page === "clean") renderReview();
+        if (page === "network") updateFooter();
+      };
+      function renderChecks(data) {
+        const count = data.passed + " / " + data.total + " 项通过";
         const shields = data.shields || [];
         const advisory = shields.filter((s) => s.advisory);
         put("systemCount", count + (advisory.length ? " · " + advisory.length + " 项建议" : ""));
-        const rows = (items) => items.map((s) => checkRow(s.name, s.detail, s.level)).join("");
+        const order = {alert: 0, warn: 1, ok: 2};
+        const regular = shields.filter((s) => !s.advisory);
+        const needsAttention = regular.some((s) => s.level !== "ok");
+        put("systemAdvice", data.pendingCheck ? "正在自动复查，请稍候。"
+          : needsAttention ? "请先查看排在前面的异常项。处理后点「重新检测」。"
+          : regular.length ? "常规项目均已通过。建议项可按需处理。" : "等待系统检查结果。");
+        const rows = (items) => items.sort((a,b) => order[a.level] - order[b.level])
+          .map((s) => checkRow(s.name, s.detail, s.level)).join("");
         byId("systemList").innerHTML =
-          rows(shields.filter((s) => !s.advisory)) +
+          rows(regular) +
           (advisory.length
-            ? '<div class="advisory-title">建议开启<small>随全检更新 · 不计分</small></div>' + rows(advisory)
+            ? '<div class="advisory-title">建议项<small>可选 · 不计分</small></div>' + rows(advisory)
             : "");
+      }
+      function renderLogs(data) {
+        const chain = data.chain || {};
         const conns = chain.claude_connections || [];
         put("connCount", `${conns.length} 条 · 核心共 ${chain.total_connections || 0} 条`);
         byId("connList").innerHTML =
@@ -2725,36 +2381,19 @@
         byId("logList").innerHTML =
           logs.map((l) => checkRow((l.ts || "").slice(5), l.msg, l.kind)).join("") ||
           '<p class="note">暂无日志</p>';
-      };
-
-      let loadStepTimer = null;
-      function setLoadStep(idx) {
-        for (let i = 0; i < 3; i++) {
-          const el = byId("lstep" + i);
-          if (!el) continue;
-          el.className = "load-step" + (i < idx ? " done" : (i === idx ? " active" : ""));
-        }
       }
       function ipBusy(busy, targetLabel) {
         clearTimeout(ipTimer);
-        clearInterval(loadStepTimer);
         for (const id of ["current", "daily", "btnIpGo"]) byId(id).disabled = busy;
         const btn = byId("btnIpGo");
-        if (btn) btn.innerHTML = busy ? '<span class="btn-spin" aria-hidden="true"></span>查询中' : "诊断";
+        btn.textContent = busy ? "查询中" : "诊断";
+        updateFooter();
         const box = byId("ipLoading");
         const rep = byId("ipReportBox");
         if (box) box.hidden = !busy;
         if (rep) rep.hidden = busy;
         if (busy) {
-          put("loadTarget", targetLabel ? "目标：" + targetLabel + " · 预计 1~3 秒" : "并行探测 7 站评分 + DNS / WebRTC...");
-          let step = 0;
-          setLoadStep(0);
-          loadStepTimer = setInterval(() => {
-            if (step < 2) {
-              step++;
-              setLoadStep(step);
-            }
-          }, 850);
+          put("ipLoading", "正在检测" + (targetLabel || "当前出口") + "…");
           ipTimer = setTimeout(
             () => window.updateIPReport({ ok: false, error: "查询超时，请重试。" }),
             45000,
@@ -2784,37 +2423,28 @@
       }
       function showSitesAndLeaks(r) {
         const deepCards = Array.isArray(r?.checkup?.deep_cards) ? r.checkup.deep_cards : [];
-        const sources = Array.isArray(r?.sources) ? r.sources : [];
         const leaks = r?.leaks || null;
-        const hasData = deepCards.length > 0 || sources.length > 0 || Boolean(leaks);
+        const hasData = deepCards.length > 0 || Boolean(leaks);
         byId("routes").hidden = !hasData;
-        byId("routes").open = true;
+        const issues = [leaks?.dns?.level, leaks?.webrtc?.level, ...deepCards.map((c) => c.risk_level)];
+        const severity = issues.includes("alert") ? "alert" : issues.includes("warn") ? "warn" : "";
+        byId("routeHint").className = severity;
+        put("routeHint", severity === "alert" ? "发现异常" : severity ? "待复核" : "查看结果");
+        byId("routes").open = severity === "alert";
         put("routeRows", "");
         put("routeNote", "");
         if (!hasData) return;
 
         const rows = [];
         if (deepCards.length) {
-          rows.push('<div class="site-sep">IP-Checkup 深度情报（路由 · 扫描 · 暴露 · 同段）</div>');
+          rows.push('<div class="site-sep">网络详情</div>');
           for (const dc of deepCards) {
             const msPart = Number.isFinite(dc.elapsed_ms) && dc.elapsed_ms > 0 ? ` · ${dc.elapsed_ms} ms` : "";
             rows.push(renderScoreCardRow(dc.name, dc.score_display, dc.risk_level, dc.risk_label, (dc.detail || "") + msPart));
           }
         }
-        if (sources.length) {
-          rows.push('<div class="site-sep">多站风险与信誉评分</div>');
-          for (const s of sources) {
-            const scoreText = s.score_display || (s.ok ? s.text : "—");
-            const rLevel = s.risk_level || (s.ok ? "ok" : (s.optional ? "" : "warn"));
-            const rLabel = s.risk_label || (s.ok ? "正常" : (s.optional ? "可选" : "失败"));
-            const msPart = Number.isFinite(s.elapsed_ms) && s.elapsed_ms > 0 ? ` · ${s.elapsed_ms} ms` : "";
-            const det = (s.detail || (s.ok ? s.text : s.error) || "") + msPart;
-            rows.push(renderScoreCardRow(s.name, scoreText, rLevel, rLabel, det));
-          }
-        }
-
         if (leaks) {
-          rows.push('<div class="site-sep">防漏实测（DNS / WebRTC · 自动计入汇总分）</div>');
+          rows.push('<div class="site-sep">本机 DNS 与 WebRTC</div>');
           if (leaks.dns) {
             const dl = leaks.dns;
             const dBadge = dl.level === "ok" ? "安全" : (dl.level === "alert" ? "高危 -30" : "待复核");
@@ -2836,9 +2466,12 @@
       }
       function clearReport(title, message) {
         lastCheckupMarkdown = "";
+        byId("ipAdvice").hidden = true;
+        updateFooter();
         ipStamp = title;
         if (!byId("paneIP").hidden) put("lastUpdate", ipStamp);
         showSitesAndLeaks(null);
+        byId("ipInfo").hidden = true;
         byId("sourceDetails").hidden = true;
         if (byId("ipTierRow")) byId("ipTierRow").hidden = true;
         if (byId("ipCheckupChips")) { byId("ipCheckupChips").hidden = true; byId("ipCheckupChips").innerHTML = ""; }
@@ -2849,9 +2482,15 @@
         byId("ipScoreNum").className = "number";
         for (const id of ["ipVerdictMeta", "ipDimList", "sourceList", "sourceCount"]) put(id, "");
       }
+      function selectIP(target) {
+        if (target !== ipTarget || !reportTime || Date.now() - reportTime >= reportTTL) {
+          runIPDiagnosis(target);
+        }
+      }
       function runIPDiagnosis(target) {
         if (byId("btnIpGo").disabled) return;
         ipTarget = target;
+        if (!target || target === "--daily") byId("otherIP").open = false;
         byId("paneIP").scrollTop = 0;
         const daily = target === "--daily";
         const label = daily ? "日常分流出口" : (target || "当前 Claude 出口");
@@ -2861,25 +2500,12 @@
         ipBusy(true, label);
         send("checkIP", { target });
       }
-      window.updateIPReport = function (r) {
-        ipBusy(false);
-        if (!r?.ok) {
-          clearReport("检测失败", r?.error || "请稍后重试");
-          showSitesAndLeaks(r);
-          reportTime = 0;
-          if (!ipTarget) resetSummary("暂未获取结果，点击重试");
-          return;
-        }
-        reportIP = r.ip;
-        reportTime = r.sample_epoch ? r.sample_epoch * 1000 : Date.now();
-        ipStamp = r.timestamp ? r.timestamp + " 采样" : "已采样";
-        if (!byId("paneIP").hidden) put("lastUpdate", ipStamp);
-        showSitesAndLeaks(r);
-        pressed("current", r.relation === "claude_exit");
-        pressed("daily", r.relation === "daily_exit");
+      function updateCurrentSummary(r) {
         const d = r.dimensions || {};
         if (r.relation === "claude_exit") {
-          summaryTime = reportTime;
+          ipSummaryLevel = level(r.verdict_level);
+          cachedCurrent = r;
+          summaryTime = r.sample_epoch ? r.sample_epoch * 1000 : Date.now();
           summaryIP = r.ip;
           put("quickIpScore", Number.isFinite(r.score) ? r.score + " 分" : "待核实");
           byId("quickIpScore").className = level(r.verdict_level);
@@ -2891,6 +2517,43 @@
           byId("quickIpScore").title = r.verdict || "查看报告";
           byId("quickIpText").title = [r.ip, r.verdict, d.residential?.label].filter(Boolean).join(" · ");
         }
+        if (page === "clean") renderReview();
+      }
+      window.updateIPReport = function (r, current = !ipTarget) {
+        if (current && r?.ok && (!lastNetwork?.tun?.ip || lastNetwork.tun.ip === r.ip)) {
+          updateCurrentSummary(r);
+        }
+        if (current !== !ipTarget) return;
+        if (current && r?.ok && lastNetwork?.tun?.ip && r.ip !== lastNetwork.tun.ip) {
+          ipBusy(false);
+          reportTime = 0;
+          clearReport("出口地址不一致", "报告与最近的网络采样不一致，请先核对网络，再重新查询。");
+          return;
+        }
+
+        ipBusy(false);
+        if (!r?.ok) {
+          clearReport("检测失败", r?.error || "请稍后重试");
+          showSitesAndLeaks(r);
+          showSources(r);
+          reportTime = 0;
+          if (!ipTarget) resetSummary("暂未获取结果，点击重试");
+          byId("ipAdvice").hidden = false;
+          put("ipAdvice", "请检查网络连接，再点下方「重新查询」。");
+          if (page === "clean") renderReview();
+          return;
+        }
+        reportIP = r.ip;
+        reportTime = r.sample_epoch ? r.sample_epoch * 1000 : Date.now();
+        ipStamp = r.timestamp ? r.timestamp + " 采样" : "已采样";
+        if (!byId("paneIP").hidden) put("lastUpdate", ipStamp);
+        showSitesAndLeaks(r);
+        pressed("current", !ipTarget);
+        pressed("daily", ipTarget === "--daily");
+        const d = r.dimensions || {};
+        byId("ipTierRow").hidden = !r.checkup;
+        byId("ipCheckupChips").hidden = !r.checkup;
+        if (!r.checkup) byId("ipCheckupChips").replaceChildren();
         put("ipScoreNum", Number.isFinite(r.score) ? r.score : "—");
         byId("ipScoreNum").className = "number " + level(r.verdict_level);
         put("ipVerdictTitle", r.verdict);
@@ -2948,15 +2611,32 @@
               `<div class="dimension"><span class="hint">${name}</span><div><b class="${level(item?.level)}">${esc(item?.label || "暂无信息")}</b><small>${esc(item?.detail)}</small></div></div>`,
           )
           .join("");
-        const sources = r.sources || [];
+        const info = byId("ipInfo");
+        info.hidden = !byId("ipDimList").childElementCount && byId("ipCheckupChips").hidden;
+        const alert = info.querySelector(".alert");
+        info.open = !!alert;
+        byId("dimHint").className = alert ? "alert" : "";
+        put("dimHint", alert ? "发现异常" : d.residential?.label || "查看详情");
+        showSources(r);
+        updateFooter();
+        if (page === "clean") renderReview();
+        const warning = ["alert", "warn"].includes(r.verdict_level);
+        byId("ipAdvice").hidden = !warning;
+        if (warning) put("ipAdvice", "展开下方明细查看原因。评分仅供参考。");
+      };
+      function showSources(r) {
+        const sources = Array.isArray(r?.sources) ? r.sources : [];
+        byId("sourceDetails").hidden = sources.length === 0;
+        if (!sources.length) return;
         const activeSources = sources.filter((s) => !s.optional || s.ok);
         const valid = activeSources.filter((s) => s.ok).length;
         const missing = activeSources.length - valid;
         const details = byId("sourceDetails");
-        details.hidden = sources.length === 0;
-        details.open = missing > 0;
-        put("sourceCount", valid + "/" + activeSources.length + " 有效 · " + (r.sampled_at || r.timestamp || "—"));
-        byId("sourceCount").className = missing ? "warn" : "ok";
+        const flagged = sources.some((s) => s.ok && s.risk_level === "alert");
+        details.open = flagged || (!valid && missing > 0);
+        const coverage = activeSources.length ? valid + "/" + activeSources.length + " 有效" : "仅可选来源";
+        put("sourceCount", coverage + " · " + (r.sampled_at || r.timestamp || "—"));
+        byId("sourceCount").className = flagged ? "alert" : missing ? "warn" : valid ? "ok" : "";
         byId("sourceList").innerHTML = sources
           .slice()
           .sort((a, b) => Number(a.ok) - Number(b.ok))
@@ -2964,21 +2644,32 @@
             const stamp = (s.sampled_at || "—").split(" ").pop();
             const elapsed = Number.isFinite(s.elapsed_ms) ? s.elapsed_ms + " ms" : "—";
             const protocol = s.transport === "HTTP" ? "明文 HTTP" : s.transport || "";
-            return `<div class="check ${s.ok ? "ok" : "warn"}">
-              <div class="meta"><span>${esc(s.name)}</span><time>${esc(protocol)} · ${esc(stamp)} · ${esc(elapsed)}</time></div>
-              <small>${esc(s.ok ? s.text : "未计入 · " + (s.error || "无有效记录"))}</small></div>`;
+            const detail = [...new Set([s.ok ? s.text : s.error || "无有效记录", s.detail])]
+              .filter((v) => v && v !== s.score_display).join(" · ");
+            return renderScoreCardRow(
+              s.name, s.ok ? s.score_display : "未计入",
+              s.ok ? s.risk_level || "ok" : s.optional ? "" : "warn",
+              s.ok ? s.risk_label || "有效" : s.optional ? "可选" : "失败",
+              [detail, protocol, stamp, elapsed].filter(Boolean).join(" · "),
+            );
           })
           .join("");
-      };
+      }
       function runSchemeAction(id) {
-        if (id === "goSettings") switchView("settings");
+        if (id === "goSettings") {
+          switchView("settings");
+          byId("advancedTools").open = true;
+          byId("scriptOptions").open = true;
+          byId("scriptOptions").scrollIntoView({block:"start"});
+        }
         else if (id === "openIP") openCurrentReport();
         else if (id) send(id);
       }
 
       function renderScheme(s) {
-        if (!s) return;
         const card = byId("schemeCard");
+        card.hidden = !s;
+        if (!s) return;
         if (card) card.className = "scheme-card " + level(s.level);
         put("schemeTag", s.tag || "方案");
         put("schemeName", s.name || "本地环境");
@@ -2993,20 +2684,14 @@
         }
         put("schemeAdvice", s.advice || "");
         const actEl = byId("schemeActions");
-        if (actEl) {
-          const qa = s.quick_action;
-          if (qa && qa.id && qa.label) {
-            const secondBtn = qa.id === "goSettings"
-              ? `<button onclick="openCurrentReport()">IP 深度体检</button>`
-              : `<button onclick="switchView('settings')">设置</button>`;
-            actEl.innerHTML =
-              `<button class="cta" onclick="runSchemeAction('${esc(qa.id)}')">${esc(qa.label)}</button>` +
-              secondBtn;
-          } else {
-            actEl.innerHTML =
-              `<button onclick="openCurrentReport()">IP 深度体检</button>` +
-              `<button onclick="switchView('settings')">设置</button>`;
-          }
+        actEl.replaceChildren();
+        const qa = s.quick_action;
+        if (qa?.id && qa.label) {
+          const action = document.createElement("button");
+          action.className = "cta";
+          action.textContent = qa.label;
+          action.onclick = () => runSchemeAction(qa.id);
+          actEl.appendChild(action);
         }
       }
 
@@ -3070,8 +2755,8 @@
 
       function saveAdvancedConfig() {
         const rawPort = (byId("cfgProxyPort")?.value || "").trim();
-        const portNum = rawPort ? parseInt(rawPort, 10) : 0;
-        if (rawPort && (isNaN(portNum) || portNum < 0 || portNum > 65535)) {
+        const portNum = Number(rawPort);
+        if (rawPort && (!/^\d+$/.test(rawPort) || portNum > 65535)) {
           window.onToolToast({ ok: false, text: "代理端口必须为 0-65535 整数" });
           return;
         }
@@ -3116,150 +2801,177 @@
       }
 
       /* Read-Only Environment Auditor & Agent Prompt Generator */
-      let cleanScanData = null;
 
+      // The network probe and local audit finish independently. Never show an older
+      // network sample as the result of a new check while either one is running.
       function openCleanPane() {
         switchView("clean");
+        if (!auditBusy && !(fullBusy && auditState !== "idle")) startReview();
+      }
+      function startReview() {
+        byId("paneClean").scrollTop = 0;
         triggerCleanerScan();
+        if (!fullBusy) {
+          refreshing(true);
+          send("refresh");
+        }
+      }
+      function renderReview() {
+        const data = latestStatus;
+        const testing = fullBusy || auditBusy;
+        const pending = data?.overall === "pending" || data?.headline?.startsWith("恢复待确认");
+        const hasIssue = ["alert", "warn"].includes(data?.overall);
+        const configIssue = ["alert", "warn"].includes(data?.scheme?.level);
+        const networkIssue = (hasIssue && issuePage === "network") || configIssue;
+        const systemIssue = hasIssue && issuePage === "system";
+        const net = lastNetwork?.tun;
+        const currentIP = summaryIP && summaryIP === net?.ip && Date.now() - summaryTime < reportTTL;
+        const ipIssue = currentIP && ["warn", "alert"].includes(ipSummaryLevel);
+        const missing = fullUnavailable || !data?.total || !net;
+        const netText = pending && issuePage === "network" ? "自动复查中"
+          : networkIssue ? "查看异常" : net?.ok ? "当前出口已连接" : "连接失败";
+        const systemText = pending && issuePage === "system" ? "自动复查中"
+          : systemIssue ? "查看异常" : data?.passed + " / " + data?.total + " 通过";
+        put("netOutcome", fullBusy ? "检测中…" : missing ? "待核实" : netText);
+        put("systemOutcome", fullBusy ? "检测中…" : missing ? "待核实" : systemText);
+        put("ipOutcome", currentIP ? (ipIssue ? "待复核 · " : clock(summaryTime / 1000) + " · ")
+          + byId("quickIpScore").textContent : "可选 · 查询当前出口");
+        byId("netOutcome").className = !fullBusy && !missing && networkIssue ? "warn" : "";
+        byId("systemOutcome").className = !fullBusy && !missing && systemIssue ? "warn" : "";
+        byId("ipOutcome").className = ipIssue ? "warn" : "";
+        let title = "网络和系统正常", next = "无需调整设置。本机记录可以保留。";
+        if (testing) {
+          title = "正在检测环境";
+          next = fullBusy ? "正在检查网络和系统，请稍候。" : "正在读取本机记录，不会修改文件。";
+        } else if (missing) {
+          title = "检测未完成";
+          next = "未取得最新的网络或系统结果。请点「重新检测」。";
+        } else if (pending) {
+          title = "正在自动复查";
+          next = "等待下一次检查确认，暂时不用修改设置。";
+        } else if (hasIssue || configIssue || !net.ok || data.passed < data.total) {
+          const networkFirst = !net.ok || networkIssue;
+          title = networkFirst ? "请检查网络连接" : "请查看系统异常";
+          next = networkFirst ? "点「网络连接」查看问题和处理建议。" : "点「系统检查」查看异常项，处理后重新检测。";
+        } else if (auditState !== "ok") {
+          title = "本机记录待核实";
+          next = "网络和系统检查已通过。部分本机记录未能读取，请重新检测。";
+        } else if (ipIssue) {
+          title = "IP 报告有提示";
+          next = "点「IP 体检」核对最近的报告，暂时不用修改设置。";
+        }
+        put("resultTitle", title);
+        put("resultNext", next);
+        byId("cleanDecision").hidden = testing || !Object.values(reviewCounts).some((n) => n > 0);
+        document.querySelector(".clean-apply-bar").hidden = testing;
+      }
+      let reviewMode = "ask";
+      let reviewCounts = {};
+
+      function chooseReview(mode) {
+        reviewMode = mode;
+        pressed("reviewSkip", mode === "inspect");
+        pressed("reviewPlan", mode === "plan");
+        byId("cleanPromptBox").hidden = true;
+        put("cleanPromptPre", "");
+        const [label, hint] = {
+          ask: ["复制检查提示词", "需要帮助时，可复制提示词交给 AI 分析。"],
+          inspect: ["复制只读检查提示词", "仅检查环境，保留所有数据。"],
+          plan: ["复制清理提示词", "粘贴给 AI 生成方案，确认后再清理。"],
+        }[mode];
+        put("btnCleanApply", label);
+        put("cleanHint", hint);
       }
 
       function triggerCleanerScan() {
-        const btn = byId("btnCleanRescan");
-        if (btn) btn.disabled = true;
-        put("cleanScanTime", "正在只读扫描本机环境...");
+        if (auditBusy) return;
+        auditBusy = true;
+        auditState = "pending";
+        byId("cleanOverview").open = false;
+        byId("extraPrompts").open = false;
+        byId("cleanResults").replaceChildren();
+        byId("cleanDecision").hidden = true;
+        byId("cleanReport").hidden = true;
+        byId("cleanConfig").hidden = true;
+        document.querySelector(".clean-protect").hidden = true;
+        document.querySelector(".clean-apply-bar").hidden = true;
+        reviewCounts = {};
+        chooseReview("ask");
+        put("cleanCount", "检查中…");
+        put("cleanExplanation", "自动检查全部项目，不会修改文件或钥匙串。");
+        updateFooter();
+        renderReview();
+        auditTimer = setTimeout(() => window.onEnvAuditResult({ ok: false }), 30000);
         send("scanEnvAudit");
       }
 
-      function toggleCleanPaths(id, btn) {
-        const el = byId("clean-paths-" + id);
-        if (!el) return;
-        el.hidden = !el.hidden;
-        if (btn) btn.textContent = el.hidden ? btn.dataset.closed : "收起明细 ▴";
-      }
-
-      function resetCleanSelection(useDefaults) {
-        for (const chk of document.querySelectorAll(".clean-chk")) {
-          if (chk.disabled) continue;
-          chk.checked = useDefaults ? chk.dataset.def === "1" : false;
-        }
-        updateCleanSummary();
-      }
-
       function renderCleanerItem(it) {
-        const disabled = !it.exists;
-        const checked = it.exists && it.default_checked;
-        const riskMap = { low: ["ok", "低风险"], medium: ["warn", "中风险"], high: ["alert", "高风险"] };
-        const [rCls, rText] = riskMap[it.risk_level] || ["", it.risk_label || "—"];
-        const pillCls = it.exists ? rCls : "";
-        const pillText = it.exists ? (it.risk_label || rText) : "已干净";
-        const targets = Array.isArray(it.targets) ? it.targets : [];
-        const closedLabel = `明细 (${targets.length}) ▾`;
-        const metaTags = [];
-        if (it.exists) {
-          metaTags.push(`<span class="clean-size-tag">${esc(it.size_text)}</span>`);
-          if (it.id === "keychain_items" && it.has_device_keys) {
-            metaTags.push('<span class="clean-warn-tag">含跨号设备密钥</span>');
-          } else if (it.id === "keychain_items") {
-            metaTags.push('<span class="clean-warn-tag">默认不选 · 换号再勾</span>');
-          } else if (it.id === "account_fields" && it.preserved_mcp) {
-            metaTags.push('<span class="clean-size-tag">保留 MCP</span>');
-          }
-        }
-        const detailBtn = targets.length
-          ? `<button type="button" class="clean-detail-btn" data-closed="${esc(closedLabel)}" onclick="toggleCleanPaths('${esc(it.id)}', this)">${esc(closedLabel)}</button>`
-          : "";
-        const pathsBox = targets.length
-          ? `<div class="clean-path-list" id="clean-paths-${esc(it.id)}" hidden>${targets
-              .map((t) => `<div>${esc(t)}</div>`)
-              .join("")}</div>`
-          : "";
-
-        return `<div class="clean-item${disabled ? " empty" : ""}">
-          <label class="clean-item-head">
-            <input type="checkbox" class="clean-chk" data-id="${esc(it.id)}" data-title="${esc(it.title)}" data-def="${it.default_checked ? "1" : "0"}"
-              ${checked ? "checked" : ""} ${disabled ? "disabled" : ""} onchange="updateCleanSummary()" />
-            <span class="clean-item-title" title="${esc(it.title)}">${esc(it.title)}</span>
-            <span class="risk-pill ${pillCls}">${esc(pillText)}</span>
-          </label>
-          <div class="clean-item-sub">${esc(it.desc)}</div>
-          ${metaTags.length || detailBtn ? `<div class="clean-item-meta"><div class="clean-meta-tags">${metaTags.join("")}</div>${detailBtn}</div>` : ""}
-          ${pathsBox}
-        </div>`;
-      }
-
-      function updateCleanSummary() {
-        const chks = Array.from(document.querySelectorAll(".clean-chk:checked"));
-        const btn = byId("btnCleanApply");
-        if (!btn) return;
-        btn.disabled = chks.length === 0;
-        btn.textContent =
-          chks.length === 0
-            ? "请勾选要写入提示词的范围"
-            : `复制专属清理提示词（已选 ${chks.length} 项）`;
+        const severity = { low: "ok", medium: "warn", high: "alert" }[it.risk_level] || "";
+        const targets = (it.targets || []).map((t) => `<div>${esc(t)}</div>`).join("");
+        const detail = it.unavailable ? "无法读取，请核实权限后重试。" :
+          [it.size_text, it.desc].filter(Boolean).join(" · ");
+        return `<details class="clean-item fold">
+          <summary>
+            <span>${esc(it.title)}</span>
+            <small>${it.unavailable ? "待核实" : esc(it.count) + " 项"}</small>
+            <span class="risk-pill ${it.unavailable ? "warn" : severity}">${it.unavailable ? "未完成" : esc(it.risk_label)}</span>
+          </summary>
+          <p class="note">${esc(detail)}</p>
+          ${targets ? '<div class="clean-path-list">' + targets + '</div>' : ""}
+        </details>`;
       }
 
       window.onEnvAuditResult = function (res) {
-        const btn = byId("btnCleanRescan");
-        if (btn) btn.disabled = false;
-        if (!res || !res.ok) {
-          put("cleanScanTime", "扫描失败：" + (res?.error || "请重试"));
+        clearTimeout(auditTimer);
+        auditBusy = false;
+        updateFooter();
+        if (!res?.ok || !Array.isArray(res.items) || !res.items.length) {
+          auditState = "error";
+          put("cleanCount", "读取失败");
+          put("cleanExplanation", "本机记录未能读取，请重新检测。");
+          chooseReview("inspect");
+          renderReview();
           return;
         }
-        cleanScanData = res;
-        put("cleanScanTime", (res.scanned_at || "").slice(11) + " 扫描 · 100% 只读");
-
+        byId("cleanReport").hidden = false;
+        const hits = res.items.filter((it) => it.exists && !it.unavailable);
+        const unknown = res.items.filter((it) => it.unavailable);
+        const clear = res.items.filter((it) => !it.exists && !it.unavailable);
+        reviewCounts = Object.fromEntries(res.items.map((it) => [it.id, it.unavailable ? -1 : it.count]));
+        auditState = unknown.length ? "partial" : "ok";
+        put("cleanCount", `共 ${res.items.length} 类 · ${hits.length} 类有记录` + (unknown.length ? ` · ${unknown.length} 待核实` : ""));
+        put("cleanExplanation", hits.length
+          ? "记录可能仍在使用。展开查看明细，风险等级指清理的影响。"
+          : unknown.length ? "部分项目无法检查，请展开查看原因。" : "未发现需要清理的记录。");
+        byId("cleanResults").innerHTML = [...hits, ...unknown].map(renderCleanerItem).join("");
+        byId("cleanMore").hidden = !clear.length;
+        byId("cleanMore").open = false;
+        put("cleanOtherCount", clear.length + " 类");
+        put("cleanOtherList", clear.map((it) => it.title).join("、"));
+        byId("cleanOverview").open = unknown.length > 0;
+        chooseReview(hits.length ? "ask" : "inspect");
+        const configuration = res.configuration || [];
+        byId("cleanConfig").hidden = !configuration.length;
+        put("cleanConfigText", configuration.join(" · "));
         const procs = res.running_processes || [];
-        const pBanner = byId("cleanProcBanner");
-        if (procs.length > 0) {
-          const names = procs.map((p) => p.name).join("、");
-          pBanner.innerHTML = `<b>运行提示：</b>检测到 ${esc(names)} 正在运行。把提示词交给 Agent 执行前，记得先 ⌘Q 退出 Claude。`;
-          pBanner.hidden = false;
-        } else {
-          pBanner.hidden = true;
-        }
-
-        const prot = res.protected || [];
-        byId("cleanProtectedGrid").innerHTML = prot
-          .map(
-            (p) =>
-              `<div class="clean-protect-chip"><span>${esc(p.label)}</span><small>${esc(p.exists ? p.size_text : "未创建 · 受保护")}</small></div>`,
-          )
+        byId("cleanProcBanner").hidden = !hits.length || !procs.length;
+        put("cleanProcBanner", procs.map((p) => p.name).join("、") + " 正在运行。实际清理前请先退出。");
+        document.querySelector(".clean-protect").hidden = false;
+        byId("cleanProtectedGrid").innerHTML = (res.protected || [])
+          .map((p) => `<div class="clean-protect-chip"><span>${esc(p.label)}</span><small>${esc(p.exists ? p.size_text : "未创建")}</small></div>`)
           .join("");
-
-        const items = res.items || [];
-        const rec = items.filter((i) => i.tier === "recommended");
-        const opt = items.filter((i) => i.tier === "optional");
-        const recHits = rec.filter((i) => i.exists).length;
-        const optHits = opt.filter((i) => i.exists).length;
-        put("cleanRecStat", recHits ? `命中 ${recHits} 项` : "全部干净");
-        put("cleanOptStat", optHits ? `发现 ${optHits} 项` : "无可选残留");
-        byId("cleanRecList").innerHTML = rec.map(renderCleanerItem).join("");
-        byId("cleanOptList").innerHTML = opt.map(renderCleanerItem).join("");
-        updateCleanSummary();
+        renderReview();
       };
 
-      function copyTailoredPrompt(previewOnly) {
-        const chks = Array.from(document.querySelectorAll(".clean-chk:checked"));
-        const selected = chks.map((c) => c.dataset.id);
-        if (!selected.length) {
-          window.onToolToast({ ok: false, text: "请先勾选至少一项范围，或直接点「复制通用版」" });
-          return;
-        }
-        send("copyCleanupPrompt", { selected, generic: false, previewOnly: Boolean(previewOnly) });
-      }
-
-      function copyGenericPrompt() {
-        send("copyCleanupPrompt", { selected: [], generic: true, previewOnly: false });
+      function copyReview(previewOnly, generic = false) {
+        send("copyCleanupPrompt", { review: reviewMode, counts: generic ? {} : reviewCounts, generic, previewOnly });
       }
 
       window.onCleanupPromptReady = function (res, showPreview) {
-        if (!res || !res.ok || !res.prompt) return;
-        if (showPreview) {
-          put("cleanPromptTitle", res.generic ? "通用版清理提示词预览" : "专属清理提示词预览（可全选复制）");
-          put("cleanPromptPre", res.prompt);
-          byId("cleanPromptBox").hidden = false;
-          byId("cleanPromptBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }
+        if (!showPreview || !res?.ok || !res.prompt || res.review !== reviewMode || auditBusy) return;
+        put("cleanPromptPre", res.prompt);
+        byId("cleanPromptBox").hidden = false;
+        byId("cleanPromptBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
       };
     </script>
   </body>

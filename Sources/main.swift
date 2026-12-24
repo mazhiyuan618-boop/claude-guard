@@ -321,10 +321,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                 self?.evalJS("window.onEnvAuditResult && window.onEnvAuditResult(\(raw));")
             }
         case "copyCleanupPrompt":
-            let selected = (dict["selected"] as? [String]) ?? []
+            let review = dict["review"] as? String ?? "inspect"
+            let counts = dict["counts"] as? [String: Int] ?? [:]
             let generic = (dict["generic"] as? Bool) ?? false
             let previewOnly = (dict["previewOnly"] as? Bool) ?? false
-            let payload: [String: Any] = ["selected": selected, "generic": generic]
+            let payload: [String: Any] = ["review": review, "counts": counts, "generic": generic]
             if let data = try? JSONSerialization.data(withJSONObject: payload),
                let argStr = String(data: data, encoding: .utf8) {
                 runEnvAudit(command: "build-prompt", arg: argStr) { [weak self] raw in
@@ -337,7 +338,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                             NSPasteboard.general.setString(prompt, forType: .string)
                             self?.pushToast(
                                 ok: true,
-                                text: generic ? "通用版清理提示词已复制，粘贴给你的 Agent 即可" : "专属清理提示词已复制，粘贴给你的 Agent 交互执行"
+                                text: generic ? "已复制通用提示词，不含本机摘要" : "提示词已复制，未执行任何操作"
                             )
                         }
                         self?.evalJS("window.onCleanupPromptReady && window.onCleanupPromptReady(\(raw), \(previewOnly ? "true" : "false"));")
@@ -689,8 +690,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         evalJS("window.updateTelemetry && window.updateTelemetry(\(json));")
     }
 
-    private func pushIPReportToWeb(_ json: String) {
-        evalJS("window.updateIPReport && window.updateIPReport(\(json));")
+    private func pushIPReportToWeb(_ json: String, current: Bool = true) {
+        evalJS("window.updateIPReport && window.updateIPReport(\(json), \(current));")
     }
 
     private func maybeAutoIPCheck(currentExitIP: String?, force: Bool) {
@@ -740,7 +741,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             let raw = response
             DispatchQueue.main.async {
                 if arg.isEmpty { self.latestIPReportJSON = raw }
-                if self.isWebLoaded { self.pushIPReportToWeb(raw) }
+                if self.isWebLoaded { self.pushIPReportToWeb(raw, current: arg.isEmpty) }
             }
         }
     }

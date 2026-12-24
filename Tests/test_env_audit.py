@@ -89,6 +89,82 @@ class EnvAuditReadOnlyTests(unittest.TestCase):
         self.assertNotIn("本机预扫参考", res["prompt"])
         self.assertIn("安全红线", res["prompt"])
 
+    def test_combined_prompt_only_includes_safe_config_labels_and_selected_scope(self):
+        path = "Library/Application Support/ClaudeGuard/config.json"
+        original = json.dumps({
+            "expected_ip": "192.0.2.123", "ipqs_api_key": "PRIVATE_KEY",
+            "claude_group": "PRIVATE_NODE", "front_group": "PRIVATE_FRONT",
+            "expected_timezone": "PRIVATE_ZONE", "notifications_enabled": False,
+            "proxy_port": 0,
+        })
+        self._write(path, original)
+        result = env_audit.build_agent_prompt(
+            ["cache_telemetry", "unknown", "cache_telemetry"], home_dir=self.home,
+            keychain_scanner=lambda: [], process_detector=lambda: [],
+        )
+        self.assertEqual(result["selected"], ["cache_telemetry"])
+        prompt = result["prompt"]
+        for phrase in ("agent_bootstrap.py", "--markdown", "第三方", "配置摘要",
+                       "预期出口已配置", "代理端口自动识别", "异常通知已关闭", "本机预扫参考"):
+            self.assertIn(phrase, prompt)
+        for phrase in ("192.0.2.123", "PRIVATE_", self.home, "Claude Code-device-keys"):
+            self.assertNotIn(phrase, prompt)
+        with open(os.path.join(self.home, path), encoding="utf-8") as f:
+            self.assertEqual(f.read(), original)
+
+    def test_generic_keeps_selection_without_scanning(self):
+        result = env_audit.build_agent_prompt(
+            ["chat_history"], generic=True, home_dir=self.home,
+            keychain_scanner=self.fail, process_detector=self.fail,
+        )
+        self.assertEqual(result["selected"], ["chat_history"])
+        self.assertIn("旧对话记录", result["prompt"])
+        self.assertNotIn("配置摘要", result["prompt"])
+        self.assertNotIn("本机预扫", result["prompt"])
+
+    def test_empty_or_unknown_selection_is_environment_only(self):
+        self._write("Library/Application Support/ClaudeGuard/config.json", "{bad")
+        for scope in ([], None, ["invalid"], "cache_telemetry"):
+            result = env_audit.build_agent_prompt(
+                scope, home_dir=self.home, keychain_scanner=lambda: [], process_detector=lambda: [],
+            )
+            self.assertEqual(result["selected"], [])
+            self.assertIn("未选择清理项", result["prompt"])
+            self.assertIn("配置缺失或不可读", result["prompt"])
+            self.assertNotIn("操作要求", result["prompt"])
+
+    def test_review_covers_all_categories_without_approving_cleanup(self):
+        scan = env_audit.scan_environment(home_dir=self.home, keychain_scanner=lambda: None,
+                                          process_detector=lambda: [])
+        items = scan["items"]
+        self.assertEqual(len(items), 8)
+        self.assertTrue(next(it for it in items if it["id"] == "keychain_items")["unavailable"])
+        counts = {it["id"]: -1 if it.get("unavailable") else it["count"] for it in items}
+        counts["PRIVATE_NODE"] = 99
+        for mode, phrase in (("ask", "是否清理？"), ("inspect", "暂不清理"),
+                             ("plan", "是否确认清理"), ("unknown", "暂不清理")):
+            result = env_audit.build_agent_prompt(
+                home_dir=self.home, review=mode, counts=counts,
+                selected_ids=["keychain_items"], keychain_scanner=self.fail, process_detector=self.fail,
+            )
+            prompt = result["prompt"]
+            self.assertIn(phrase, prompt)
+            self.assertIn("钥匙串元数据待核实", prompt)
+            self.assertIn("未获明确同意不得修改或删除", prompt)
+            self.assertIn("永久保护区", prompt)
+            self.assertNotIn("PRIVATE_NODE", prompt)
+            self.assertNotIn("delete-generic-password", prompt)
+            self.assertNotIn("勾选", prompt)
+            self.assertNotIn("操作要求", prompt)
+
+    def test_generic_review_omits_snapshot(self):
+        result = env_audit.build_agent_prompt(generic=True, review="ask",
+                                               counts={"chat_history": 42})
+        self.assertNotIn("42 项", result["prompt"])
+        self.assertNotIn("本机预扫", result["prompt"])
+        self.assertNotIn("本机配置摘要", result["prompt"])
+        self.assertIn("是否清理？", result["prompt"])
+
     def test_module_has_no_destructive_delete_functions(self):
         with open(os.path.join(os.path.dirname(__file__), "..", "Resources", "env_audit.py"), encoding="utf-8") as f:
             src = f.read()

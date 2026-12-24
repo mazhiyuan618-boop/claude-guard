@@ -1,21 +1,14 @@
 ---
 name: claude-guard-setup
-description: One-click install ClaudeGuard on macOS, analyze Claude/daily exit IP quality (true vs fake residential, GreyNoise, OpenResProxy, DNS/WebRTC leaks), audit remaining local Claude environment residuals read-only, and produce a prioritized next-steps checklist before asking for confirmation.
+description: 在用户指定的 Mac 上检查 ClaudeGuard 安装状态，按需协助安装、只读盘点本机记录或运行已获授权的联网诊断，并以中文解释结果。
 ---
 
-# ClaudeGuard One-Click Agent Setup & Audit Skill
+# ClaudeGuard 安装与诊断
 
-When the user asks to install `ClaudeGuard` and check their IP quality, uncleaned environment residuals, and next steps on macOS:
+先阅读仓库根目录的 [AGENT-INSTALL.md](../../AGENT-INSTALL.md)，按用户实际请求选择步骤。
 
-1. Read and strictly follow `AGENT-INSTALL.md` at the repository root.
-2. Never delete or modify user files, settings, browser databases, or macOS Keychain entries without explicit per-item user confirmation.
-3. Build and launch `/Applications/ClaudeGuard.app` using `./build.sh && open -a /Applications/ClaudeGuard.app`.
-4. Run the strictly read-only onboarding diagnostic:
-   ```bash
-   python3 Resources/agent_bootstrap.py --markdown
-   ```
-5. Present a clear, plain-language Chinese report covering:
-   - Installation verification
-   - Deep IP quality verdict (True vs Fake Residential vs Datacenter, GreyNoise, OpenResProxy, `/24` density, DNS/WebRTC leaks)
-   - Remaining uncleaned local residuals by risk tier (clearly warning NOT to wipe active credentials if the user's current account is healthy, and confirming Skills/Plugins/Memory/MCP remain protected)
-   - Prioritized next actions (`P0` / `P1` / `P2`) and ask the user which actions they want executed next.
+1. 确认目标 Mac、系统版本、系统 Python 3 和已安装版本。优先复用已有应用；仅检查时不要调用安装或打包脚本。
+2. 仅盘点本机记录时使用 `env_audit.py scan`，不必启动应用。仅输出脱敏摘要，读取失败的项目列为待核实。
+3. 启动应用或运行 `agent_bootstrap.py` 前确认联网授权。说明 IP 查询会访问第三方并可能更新缓存。已有足够结果时避免重复查询。
+4. 用中文先说明是否需要处理，再给出具体依据和下一步。区分当前采样、历史趋势与第三方估算。报告中不得包含原始配置、凭据、完整 IP 或个人路径。
+5. 检查完成后停止。用户要求准备清理时先提供方案。修改系统配置、替换应用、处理文件或钥匙串均需明确授权，遵循安装手册的备份与保护要求。
