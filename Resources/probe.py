@@ -666,8 +666,9 @@ def detect_local_scheme(core, tun, sysproxy, ipv6, tz, conflicts, chain, network
                 "tag": "方案 3",
                 "name": "原生海外直连 / 本地宽带",
                 "level": "ok",
+                "suitability": "适合使用",
                 "badges": [loc, "原生直连"],
-                "advice": "检测到原生海外直连环境（最稳），保持「一机一号」且不混装多余代理工具即可。",
+                "advice": "原生海外直连环境，核心防漏已就绪，目前适合直接使用 Claude。",
                 "quick_action": None,
                 "relay_host": relay_host,
             }
@@ -677,8 +678,9 @@ def detect_local_scheme(core, tun, sysproxy, ipv6, tz, conflicts, chain, network
                 "tag": "方案 5",
                 "name": "第三方 API 网关 / 中转",
                 "level": "ok",
+                "suitability": "适合使用",
                 "badges": ["API 中转", relay_host],
-                "advice": "当前通过自定义 ANTHROPIC_BASE_URL 调用，不触及官方订阅登录风控；建议小额即充即用。",
+                "advice": "通过自定义 ANTHROPIC_BASE_URL 调用，不触及官方订阅登录风控，目前适合使用。",
                 "quick_action": None,
                 "relay_host": relay_host,
             }
@@ -687,8 +689,9 @@ def detect_local_scheme(core, tun, sysproxy, ipv6, tz, conflicts, chain, network
             "tag": "未就绪",
             "name": "未检测到本地代理或直连",
             "level": "alert",
+            "suitability": "暂不适合",
             "badges": ["核心离线"],
-            "advice": "未检测到运行中的本地代理核心，请先启动 Clash Verge / Mihomo 后刷新。",
+            "advice": "必须先启动本地代理核心（Clash Verge / Mihomo）后再使用 Claude。",
             "quick_action": {"id": "openClash", "label": "打开代理"},
             "relay_host": relay_host,
         }
@@ -698,9 +701,10 @@ def detect_local_scheme(core, tun, sysproxy, ipv6, tz, conflicts, chain, network
             "id": "vps_tunnel",
             "tag": "方案 2",
             "name": "远程隧道 / 海外 VPS",
-            "level": "warn",
+            "level": "ok",
+            "suitability": "适合使用",
             "badges": ["Tailscale", "远程模式"],
-            "advice": "检测到 Tailscale 隧道；若在海外 VPS 跑 Claude，请确认出口为双 ISP/住宅 IP，避免普通云机房黑名单。",
+            "advice": "检测到 Tailscale 隧道；如 Claude 跑在海外 VPS 上，确认 VPS 出口干净即可放心使用。",
             "quick_action": {"id": "openIP", "label": "测 VPS IP"},
             "relay_host": relay_host,
         }
@@ -714,39 +718,49 @@ def detect_local_scheme(core, tun, sysproxy, ipv6, tz, conflicts, chain, network
             badges.append("严格路由")
         name = "静态出口 + 本地防漏" + ("（链式）" if is_chained else "")
         level = "ok"
+        suitability = "适合使用"
 
-        if not expected_ip:
-            level = "warn"
-            advice = "尚未锁定固定出口 IP，建议一键锁定当前出口，防止切节点后无感知漂移。"
-            quick_action = {"id": "lockCurrentIP", "label": "一键锁 IP"}
+        # ONLY true must-do blockers trigger non-ok status; no perpetual nagging!
+        non_ts_conflicts = [x for x in (conflicts.get("items") or []) if x.get("name") != "Tailscale"]
+        if chain.get("leaked_count", 0) > 0:
+            level = "alert"
+            suitability = "暂不适合"
+            advice = "必须处理：检测到 Claude 活跃连接走偏，请先排查代理规则再继续使用。"
+            quick_action = {"id": "openClash", "label": "打开 Clash"}
+        elif non_ts_conflicts:
+            level = "alert"
+            suitability = "暂不适合"
+            advice = f"必须处理：检测到冲突软件（{non_ts_conflicts[0].get('name', 'VPN/加速器')}），使用 Claude 前请先彻底退出。"
+            quick_action = None
         elif not ipv6.get("ok"):
             level = "warn"
-            advice = "当前网卡 IPv6 未锁死，连热点/外网易漏真实 IPv6，建议一键设为仅本地链接。"
+            suitability = "需先处理"
+            advice = "必须处理：网卡 IPv6 未锁死，切热点易漏真实 IPv6，建议一键设为仅本地链接。"
             quick_action = {"id": "fixIPv6", "label": "一键锁 IPv6"}
         elif tun.get("strict_route") is False:
             level = "warn"
-            advice = "TUN 严格路由未开启，mDNSResponder 可能穿透走本地 DNS，建议开启 strict-route。"
+            suitability = "需先处理"
+            advice = "必须处理：TUN 严格路由未开启，mDNSResponder 可能穿透走本地 DNS。"
             quick_action = {"id": "openClash", "label": "打开 Clash"}
         elif tz is not None and not tz.get("ok"):
             level = "warn"
-            advice = "系统时区未锁死或与出口地区不一致，建议一键关闭自动时区并对齐出口。"
+            suitability = "需先处理"
+            advice = "必须处理：系统时区未锁死或与出口地区不一致，建议一键对齐。"
             quick_action = {"id": "fixTimezone", "label": "一键对齐时区"}
-        elif network is not None and network.get("separated") is False:
+        elif not expected_ip:
             level = "warn"
-            advice = "普通日常流量与 Claude 共用同一出口，建议用「设置 → 防漏脚本生成器」分离日常与静态出口。"
-            quick_action = {"id": "goSettings", "label": "去生成脚本"}
-        elif relay_host:
-            level = "warn"
-            advice = f"检测到 ~/.claude/settings.json 配有中转 ({relay_host})，官方订阅号与第三方中转请分目录隔离使用。"
-            quick_action = {"id": "goSettings", "label": "查看设置"}
+            suitability = "需先处理"
+            advice = "建议先锁定当前静态出口 IP，避免后续切节点时无感知漂移。"
+            quick_action = {"id": "lockCurrentIP", "label": "一键锁 IP"}
         else:
-            advice = "当前防漏配置已闭环，保持「一机一号」；新号注册或首次绑卡时建议临时切全局走静态出口。"
+            advice = "必须防漏项已全部就绪，目前适合使用 Claude；保持「一机一号」即可。"
 
         return {
             "id": "static_local",
             "tag": "方案 1",
             "name": name,
             "level": level,
+            "suitability": suitability,
             "badges": badges[:3],
             "advice": advice,
             "quick_action": quick_action,
@@ -760,8 +774,9 @@ def detect_local_scheme(core, tun, sysproxy, ipv6, tz, conflicts, chain, network
         "tag": "方案 4",
         "name": "普通代理 / 共享节点（未隔离）",
         "level": "warn",
+        "suitability": "谨慎可用",
         "badges": badges,
-        "advice": "未检测到专用 Claude 静态分组与锁定 IP，多人共享动态节点易连坐。建议配独享静态 IP 并用脚本生成器做分流锁定。",
+        "advice": "未锁定专用静态出口，共享动态节点易连坐；如长期使用建议配静态出口并生成防漏脚本。",
         "quick_action": {"id": "goSettings", "label": "去配防漏脚本"},
         "relay_host": relay_host,
     }

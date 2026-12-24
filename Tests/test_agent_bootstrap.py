@@ -54,26 +54,46 @@ class AgentBootstrapTests(unittest.TestCase):
                 {"id": "relay_env", "tier": "optional", "risk_label": "中风险", "title": "剥离第三方中转变量", "size_text": "2 个字段", "desc": "中转", "exists": True},
             ],
         }
-        todos = agent_bootstrap.build_todo_actions(probe, claude_ip, None, audit)
-        prios = [t["priority"] for t in todos]
-        self.assertEqual(prios, sorted(prios))
-        titles = " | ".join(t["title"] for t in todos)
+        must_do, opt_notes = agent_bootstrap.build_todo_actions(probe, claude_ip, None, audit)
+        suit_bad = agent_bootstrap.evaluate_suitability(probe, claude_ip, must_do)
+        self.assertFalse(suit_bad["suitable"])
+        self.assertEqual(suit_bad["verdict"], "目前不适合使用")
+        titles = " | ".join(t["title"] for t in must_do)
         self.assertIn("DNS 国内泄漏", titles)
         self.assertIn("Claude Code-device-keys", titles)
         self.assertIn("锁定当前预期出口 IP", titles)
 
+        # Clean setup with optional notes ONLY -> must say "目前适合使用" and must_do == []
+        clean_probe = {
+            "expected_ip": "198.51.100.10",
+            "passed": 8,
+            "total": 8,
+            "scheme": {"tag": "方案 1", "name": "静态出口 + 本地防漏（链式）", "suitability": "适合使用", "advice": "就绪"},
+            "shields": [{"name": "代理核心", "level": "ok", "detail": "正常", "advisory": False}],
+        }
+        clean_ip = dict(claude_ip, leaks={"dns": {"level": "ok", "label": "无泄漏"}, "webrtc": {"level": "ok", "label": "无泄漏"}})
+        clean_audit = dict(audit, summary={"has_device_keys": False})
+        m2, o2 = agent_bootstrap.build_todo_actions(clean_probe, clean_ip, None, clean_audit)
+        suit_ok = agent_bootstrap.evaluate_suitability(clean_probe, clean_ip, m2)
+        self.assertEqual(m2, [])
+        self.assertTrue(len(o2) > 0)
+        self.assertTrue(suit_ok["suitable"])
+        self.assertEqual(suit_ok["verdict"], "目前适合使用")
+
         md = agent_bootstrap.render_markdown({
             "checked_at": "2026-12-24 14:20:00",
             "app_installed": True,
-            "probe": probe,
-            "claude_ip": claude_ip,
+            "suitability": suit_ok,
+            "probe": clean_probe,
+            "claude_ip": clean_ip,
             "daily_ip": None,
-            "env_audit": audit,
-            "todo_actions": todos,
+            "env_audit": clean_audit,
+            "must_do": m2,
+            "optional_notes": o2,
         })
-        self.assertIn("ClaudeGuard 全量只读体检报告", md)
-        self.assertIn("伪家宽", md)
-        self.assertIn("接下来还需要做什么", md)
+        self.assertIn("总体结论：✅ 目前适合使用", md)
+        self.assertIn("无必须处理项", md)
+        self.assertIn("可选参考", md)
 
     def test_module_is_strictly_read_only(self):
         with open(os.path.join(os.path.dirname(__file__), "..", "Resources", "agent_bootstrap.py"), encoding="utf-8") as f:

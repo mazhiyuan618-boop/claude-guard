@@ -2985,7 +2985,7 @@
         const pill = byId("schemePill");
         if (pill) {
           pill.className = "risk-pill " + level(s.level);
-          pill.textContent = s.level === "ok" ? "稳态" : (s.level === "alert" ? "异常" : "待优化");
+          pill.textContent = s.suitability || (s.level === "ok" ? "适合使用" : (s.level === "alert" ? "暂不适合" : "需先处理"));
         }
         const badges = Array.isArray(s.badges) ? s.badges : [];
         if (byId("schemeBadges")) {
@@ -2996,13 +2996,16 @@
         if (actEl) {
           const qa = s.quick_action;
           if (qa && qa.id && qa.label) {
+            const secondBtn = qa.id === "goSettings"
+              ? `<button onclick="openCurrentReport()">IP 深度体检</button>`
+              : `<button onclick="switchView('settings')">设置</button>`;
             actEl.innerHTML =
               `<button class="cta" onclick="runSchemeAction('${esc(qa.id)}')">${esc(qa.label)}</button>` +
-              `<button onclick="switchView('settings')">全部设置</button>`;
+              secondBtn;
           } else {
             actEl.innerHTML =
               `<button onclick="openCurrentReport()">IP 深度体检</button>` +
-              `<button onclick="switchView('settings')">修改配置</button>`;
+              `<button onclick="switchView('settings')">设置</button>`;
           }
         }
       }

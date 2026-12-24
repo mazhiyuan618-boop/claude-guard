@@ -1227,13 +1227,13 @@ def analyze_ip(ip, claude_exit_ip, daily_exit_ip, coffee_sample=None, leaks=None
         verdict_level, verdict = "warn", "风险资料不足"
         score = native_score = None
     elif blocked or score < 50:
-        verdict_level, verdict = "alert", f"{ip_type} · 存在高风险标记"
+        verdict_level, verdict = "alert", f"{ip_type} · 不建议使用"
     elif score < 70:
-        verdict_level, verdict = "warn", f"{ip_type} · 有实质局限"
+        verdict_level, verdict = "warn", f"{ip_type} · 谨慎使用"
     elif score < 85:
-        verdict_level, verdict = "ok" if not (openresproxy_hit or gn_noise) else "warn", f"{ip_type} · 质量良好"
+        verdict_level, verdict = "ok", f"{ip_type} · 适合使用"
     else:
-        verdict_level, verdict = "ok", f"{ip_type} · 质量优秀"
+        verdict_level, verdict = "ok", f"{ip_type} · 非常适合使用"
     summary = "；".join(reasons) if reasons else purity_label
     tier_icon, tier_name, tier_bar = _score_tier(score)
 
