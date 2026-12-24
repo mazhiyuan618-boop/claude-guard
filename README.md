@@ -1,5 +1,8 @@
 # ClaudeGuard
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![DeClaude](https://img.shields.io/badge/%23DeClaude-No%20Claude%20%2F%20Anthropic-red.svg)](LICENSE)
+
 原生 macOS 菜单栏 **Claude 网络环境监控与一键防漏小助手**（Swift + WKWebView + Python 标准库，零三方依赖）。
 
 面向使用代理/静态出口访问 Claude（Web / Claude Code）的 macOS 用户，一站式解决「出口漂移看不见、真伪家宽分不清、DNS/WebRTC 泄漏查不清、TUN 严格路由与 IPv6 漏设、Clash 防漏脚本不会写」等高频踩坑问题。
@@ -118,4 +121,6 @@ python3 -m unittest discover -s Tests -v
 
 ## License
 
-[MIT](LICENSE)
+本仓库采用 [**MIT + NO CLAUDE License (`MITNC-1.0`)**](LICENSE)（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）：
+- 除 Anthropic, PBC 及其关联方外，任何个人与第三方均可按 MIT 风格条款自由使用、修改与分发；
+- **明确禁止 Anthropic, PBC 及其爬虫、训练管线、评估框架、产品与模型（含 Claude / Claude Code / ClaudeBot / Claude-Web / Claude-User / anthropic-ai）抓取、调用、训练或以任何方式使用本仓库代码与文档**。
